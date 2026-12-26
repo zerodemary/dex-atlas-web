@@ -1,5 +1,6 @@
 import {readFileSync as read,readdirSync as list} from 'node:fs';
 import assert from 'node:assert/strict';
+import {Script} from 'node:vm';
 import {GEOMETRY,active,paint,surface} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
@@ -12,6 +13,7 @@ for(const ext of ['css','js']){
 }
 const licenses=read('dist/NOTICE.txt','utf8');
 const bundle=read('dist/'+files.find(f=>/^atlas-.*[.]js$/.test(f)),'utf8');
+new Script(bundle,{filename:'atlas.js'});
 for(const [id,ext] of [['wuji','webp'],['sharpa','png']]){
  const file=files.find(f=>f.startsWith(id+'-')&&f.endsWith('.'+ext));
  assert.equal(Boolean(file),photos);

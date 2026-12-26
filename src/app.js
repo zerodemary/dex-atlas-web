@@ -60,7 +60,7 @@ function visual(p,top){
  const toggle=node('button','');
  toggle.className='toggle';
  const update=()=>{
-  toggle.textContent=rotating?t('看原图','Photo'):t('↻ 旋转','↻ Rotate');
+  toggle.replaceChildren(icon('rotate'),rotating?t('看原图','Photo'):t('旋转','Rotate'));
   toggle.setAttribute('aria-label',p.model+' '+toggle.textContent);
   area.setAttribute('aria-busy',String(loading));
  };
@@ -121,7 +121,7 @@ function visual(p,top){
   const switchView=()=>rotating?showPhoto():rotate();
   let lastTouch=-Infinity;
   toggle.onpointerup=e=>{
-   if(e.isPrimary&&e.pointerType==='touch'&&document.elementFromPoint(e.clientX,e.clientY)===toggle){
+   if(e.isPrimary&&e.pointerType==='touch'&&toggle.contains(document.elementFromPoint(e.clientX,e.clientY))){
     lastTouch=e.timeStamp;
     switchView();
    }
@@ -156,22 +156,10 @@ function catalog(){
  $('specTitle').textContent=t('厂商规格对比','Manufacturer specifications');
  $('note').textContent=t('数据来自厂商，指尖输出力与触觉感知范围是不同指标。横线表示没有同口径数据。本站未进行实机或仿真测试。','Manufacturer figures. Force output and tactile sensing range are distinct. Dashes mean comparable data is unavailable. No independent physical or simulation tests.');
  cards.replaceChildren();
- for(const p of products){
-  const card=node('article','');
-  card.id=p.id;
-  const action=node('button',t('3D 模型','3D model'));
-  action.className='show';
-  action.setAttribute('aria-label',p.name+' '+action.textContent);
-  action.onclick=()=>go(p.id,'right');
-  const top=node('div','');
-  top.className='line';
-  top.append(node('small',t(...p.edition)));
-  card.append(top,visual(p,top),node('h2',p.name),node('span',p.dof+t(' 主动自由度',' active DoF')),action);
-  const link=node('a',t('官方产品图','Official image'));
-  link.href=p.photo||p.photoUrl;link.target='_blank';link.rel='noopener noreferrer';
-  card.append(link);
-  cards.append(card);
- }
+ $('compare').textContent=t('规格对比 ↓','Specs ↓');
+ $('picker').replaceChildren();
+ products.forEach(productCard);
+ choose(focusId);
  const table=node('table','');
  const head=table.createTHead().insertRow();
  head.append(node('th',t('型号','Model')),...products.map(p=>{
@@ -265,6 +253,7 @@ async function showRoute(){
  for(const p of products)$(p.id).classList.toggle('selected',p===current);
  $('viewer').hidden=!current;
  if(!current)return;
+ choose(current.id);
  $('stage').hidden=$('retry').hidden=$('reset').disabled=true;
  $('stats').textContent='';
  delete canvas.dataset.renderer;
@@ -324,4 +313,4 @@ $('lang').onclick=()=>{
  }
 };
 window.addEventListener('hashchange',showRoute);
-catalog();showRoute();
+grain();catalog();showRoute();
