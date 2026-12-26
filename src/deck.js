@@ -17,7 +17,7 @@ function icon(name){
   flip:'M8 5H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h2M16 5h2a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-2M12 3v3m0 4v4m0 4v3',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   stack:'m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5',
-  expand:'M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6',
+  expand:'M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5',
   rotate:'M19 6v5h-5 M19 11a7.5 7.5 0 1 0-2 6'
  };
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -152,8 +152,13 @@ function drawDiagram(c,p,yaw,pitch){
  }
  c.restore();
 }
-function handImage(canvas,m){
- const q=active(m).map(j=>Math.max(j.lower,Math.min(0,j.upper)));
+function handImage(canvas,m,cover=false){
+ const q=active(m).map(j=>{
+  const f=j.name.split('_').pop().replace('J','');
+  const spread=m.brand==='shadow'?{FF4:-10,MF4:-3,RF4:-4,LF4:-12}:{FF4:9,MF4:2,RF4:-4,LF4:-10};
+  const pose=cover?({ ...spread,TH4:16,TH3:8,TH2:10,TH1:12,RF2:14,LF2:24,LF3:11 }[f]??0):0;
+  return Math.max(j.lower,Math.min(pose/RAD,j.upper));
+ });
  const target=surface(canvas.width,canvas.height);
  const image=new ImageData(target.rgba,target.w,target.h);
  const context=canvas.getContext('2d');
@@ -173,7 +178,7 @@ function frontImage(p){
   const observer=new IntersectionObserver(entries=>{
    if(!entries.some(entry=>entry.isIntersecting))return;
    observer.disconnect();
-   assetData(p,'right').then(({model})=>handImage(canvas,model)(.32,.08))
+   assetData(p,'right').then(({model})=>handImage(canvas,model,true)(p.id==='shadow'?-.32:.38,.08))
     .catch(()=>area.textContent=t('模型未加载','Model unavailable'));
   });
   observer.observe(area);
@@ -186,16 +191,21 @@ function frontImage(p){
  }else fallback();
  return area;
 }
-function serial(number){
+function serial(){
  const head=block('serial');
- head.append(node('i',''),node('span','Nº '+number));
+ head.append(node('i',''));
  return head;
+}
+function imprint(label,number){
+ const line=node('span',label);
+ line.append(node('small','Nº '+number));
+ return line;
 }
 function reverse(p,number){
  const back=block('face reverse'),base=block('base');
  const image=node('canvas','');
  image.width=image.height=480;
- const format=p.assets?(p.id==='shadow'?'MJCF':'URDF'):t('自由度示意','DoF diagram');
+ const format=p.schematic?t('关节示意','Schematic'):p.assets?(p.id==='shadow'?'MJCF':'URDF'):t('自由度示意','DoF diagram');
  image.setAttribute('aria-label',p.model+' · '+format);
  const status=block('load');
  status.setAttribute('role','status');
@@ -203,19 +213,14 @@ function reverse(p,number){
  const hint=node('span',t('在此滑动换牌','Swipe here to deal'));
  hint.className='swipeHint';
  caption.append(icon('rotate'),node('span',t('拖动旋转','Drag to rotate')),hint);
- base.append(node('h2',p.name),node('span',format+'   /   '+p.dof+' '+dofLabel(p)),caption);
- back.append(serial(number),image,status,base);
+ base.append(node('h2',p.name),imprint(format+'   /   '+p.dof+' '+dofLabel(p),number),caption);
+ back.append(serial(),image,status,base);
  let yaw=p.assets?-.25:.12,pitch=p.assets?.08:.42,render,loading=false,raf;
  function rotate(dx,dy){
   yaw+=dx*.018;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.014));
   cancelAnimationFrame(raf);
   if(render)raf=requestAnimationFrame(()=>render(yaw,pitch));
  }
- image.onkeydown=e=>{
-  const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
-  if(delta){e.preventDefault();rotate(...delta)}
- };
- image.tabIndex=0;
  return {back,rotate,async load(){
   if(render||loading)return;
   loading=true;
@@ -242,13 +247,12 @@ function choose(id){
   item.classList.toggle('active',active);
   item.classList.toggle('following',i===(index+1)%products.length);
   item.classList.toggle('preceding',i===(index+products.length-1)%products.length);
-  item.querySelector('.space').tabIndex=stacked&&!active?-1:0;
   item.querySelector('.paper').inert=stacked&&!active;
-  item.querySelector('.tools').inert=stacked&&!active;
  });
 }
 function setLayout(stack){
  stacked=stack;
+ $('guide').replaceChildren(icon('flip'),stacked?t('轻点翻面 · 左右滑动换牌','Tap to flip · Swipe to switch cards'):t('轻点翻面 · 拖动旋转模型','Tap to flip · Drag to rotate'));
  document.body.classList.toggle('stacked',stacked);
  $('grid').setAttribute('aria-pressed',!stacked);
  $('stack').setAttribute('aria-pressed',stacked);
@@ -294,7 +298,7 @@ function foil(surface){
 }
 // Horizontal drags on the front or the ticket stub deal cards. Only the
 // model viewport captures both axes on the back. Vertical page scroll is native.
-function cardGestures(space,card,p,rotate){
+function cardGestures(space,card,p,rotate,turnOver){
  let drag=null,blockClick=false;
  function finish(e,cancelled=false){
   if(!drag||e.pointerId!==drag.pointer)return;
@@ -311,7 +315,7 @@ function cardGestures(space,card,p,rotate){
   }
  }
  space.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0)return;
+  if(!e.isPrimary||e.button!==0||e.target.closest('.show'))return;
   blockClick=false;
   if(stacked&&!card.classList.contains('active'))return;
   const mode=e.target.matches('.reverse canvas')?'spin':stacked?'deal':'tap';
@@ -337,15 +341,22 @@ function cardGestures(space,card,p,rotate){
  space.addEventListener('pointercancel',e=>finish(e,true));
  space.addEventListener('lostpointercapture',e=>finish(e,true));
  space.onclick=e=>{
-  if(blockClick&&e.detail!==0)return;
+  if(e.target.closest('.show')||(blockClick&&e.detail!==0))return;
   if(stacked&&p.id!==focusId){choose(p.id);return}
-  openProduct(p);
+  turnOver();
  };
- space.onkeydown=e=>{
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();openProduct(p)}
-  if(stacked&&e.target===space&&['ArrowLeft','ArrowRight'].includes(e.key)){
-   e.preventDefault();stepCard(e.key==='ArrowLeft'?-1:1);
-   $(focusId).querySelector('.space').focus({preventScroll:true});
+ const turn=space.querySelector('.turn');
+ turn.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault();if(!e.repeat)turnOver();
+   return;
+  }
+  const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+  if(delta&&turn.classList.contains('flipped')&&!e.shiftKey){
+   e.preventDefault();rotate(...delta);
+  }else if(stacked&&delta?.[0]){
+   e.preventDefault();stepCard(Math.sign(delta[0]));
+   $(focusId).querySelector('.turn').focus({preventScroll:true});
   }
  };
 }
@@ -353,15 +364,18 @@ function stepCard(direction){
  const i=products.findIndex(p=>p.id===focusId);
  choose(products[(i+direction+products.length)%products.length].id);
 }
-function productCard(p,index){
+function productCard(p,index,showBack){
  const card=node('article','');
  card.id=p.id;
  card.setAttribute('aria-label',p.model);
  const number=String(index+1).padStart(3,'0');
  const space=block('space'),paper=block('paper'),turn=block('turn');
  const front=block('face front'),{back,load,rotate}=reverse(p,number);
- space.setAttribute('role','link');
- space.setAttribute('aria-label',t('查看详情','View details')+' · '+p.model);
+ turn.tabIndex=0;
+ turn.setAttribute('role','button');
+ turn.setAttribute('aria-describedby','guide');
+ turn.setAttribute('aria-pressed','false');
+ turn.setAttribute('aria-label',p.model+' · '+t('翻到背面','Show back'));
  const title=node('h2',p.name);
  const meta=block('meta');
  for(const [label,value] of [
@@ -376,19 +390,13 @@ function productCard(p,index){
   meta.append(field);
  }
  const base=block('base');
- base.append(title,node('span',p.maker||'DEXTEROUS HAND'),meta);
- front.append(serial(number),block('engraving'),frontImage(p),base);
+ base.append(title,imprint(p.schematic&&!p.photo?t('曦诺未来 · 关节示意','Xynova · Schematic'):p.maker||'DEXTEROUS HAND',number),meta);
+ front.append(serial(),frontImage(p),base);
  back.inert=true;
  turn.append(front,back);
  paper.append(turn);
  space.append(paper);
  foil(space);
- const tools=block('tools');
- const flip=node('button','');
- flip.className='flip';
- const flipLabel=node('span',t('翻面','Flip'));
- flip.append(icon('flip'),flipLabel);
- flip.setAttribute('aria-pressed','false');
  function turnOver(){
   focusId=p.id;
   const showingBack=turn.classList.toggle('flipped');
@@ -396,21 +404,22 @@ function productCard(p,index){
   if(showingBack)load();
   back.inert=!showingBack;
   front.inert=showingBack;
-  flip.setAttribute('aria-pressed',String(showingBack));
-  flipLabel.textContent=showingBack?t('正面','Front'):t('翻面','Flip');
+  turn.setAttribute('aria-pressed',String(showingBack));
+  turn.setAttribute('aria-label',p.model+' · '+(showingBack?t('方向键旋转，轻点返回正面','Arrow keys rotate, tap to show front'):t('翻到背面','Show back')));
  }
- flip.onclick=turnOver;
- cardGestures(space,card,p,rotate);
+ if(showBack)turnOver();
+ cardGestures(space,card,p,rotate,turnOver);
  const action=node('a','');
  action.className='show';
  action.href='#'+p.id+'/details';
- action.append(icon('expand'),t('详情','Details'));
+ action.title=t('放大查看详情','Expand details')+' · '+p.model;
+ action.setAttribute('aria-label',action.title);
+ action.append(icon('expand'));
  action.onclick=e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();openProduct(p);
  };
- action.setAttribute('aria-label',p.name+' '+action.textContent);
- tools.append(flip,action);
- card.append(space,tools);
+ paper.append(action);
+ card.append(space);
  cards.append(card);
 }

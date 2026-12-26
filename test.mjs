@@ -1,11 +1,11 @@
 import {readFileSync as read,readdirSync as list} from 'node:fs';
 import assert from 'node:assert/strict';
 import {Script} from 'node:vm';
-import {GEOMETRY,active,paint,surface} from './src/viewer.js';
+import {GEOMETRY,active,paint,surface,fk} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
 const photos=process.argv.includes('--photos');
-assert.equal(files.length,photos?14:12);
+assert.equal(files.length,photos?16:14);
 for(const ext of ['css','js']){
  const f=files.find(x=>x.startsWith('atlas-')&&x.endsWith('.'+ext));
  assert(f&&page.includes(f));
@@ -15,6 +15,7 @@ const licenses=read('dist/NOTICE.txt','utf8');
 const bundle=read('dist/'+files.find(f=>/^atlas-.*[.]js$/.test(f)),'utf8');
 assert(page.includes('Dex Atlas')&&!/Deft Atlas/i.test(page+bundle));
 assert(!bundle.includes('原图'));
+assert(!/id="(specs|compare|table)"|规格对比|Manufacturer specifications/.test(page+bundle));
 for(const id of ['catalog','product','dots','facts','viewer','credits'])assert(page.includes('id="'+id+'"'));
 assert(bundle.includes('function showRoute(')&&bundle.includes('function openProduct('));
 for(const [id,dof,measure] of [['wuji',20,'active'],['sharpa',21,'active'],['flex2',19,'active'],['optimus',11,'total'],['neo',22,'total'],['shadow',20,'active'],['mimic',15,'active']]){
@@ -68,4 +69,29 @@ for(const id of ['wuji','sharpa','shadow'])for(const side of ['left','right']){
  paint(target,model,q);
  assert.notDeepEqual(target.rgba,before);
  console.log(id,side,'OK');
+}
+
+// A separate schematic dataset, with four passive joints coupled to their PIP.
+assert(licenses.includes('Flex 2: original Dex Atlas joint diagram'));
+for(const side of ['left','right']){
+ const file=files.find(x=>x.startsWith('flex2-'+side+'-'));
+ const {model,geometry}=JSON.parse(read('dist/'+file));
+ assert(model.schematic&&model.side===side&&bundle.includes(file));
+ Object.assign(GEOMETRY,geometry);
+ assert.equal(model.joints.length,23);
+ const inputs=active(model);
+ assert.equal(inputs.length,19);
+ const q=inputs.map(j=>Math.max(0,j.lower));
+ const fixed=fk(model,q);
+ for(const j of model.joints.filter(j=>j.follows!==undefined)){
+  assert.equal(inputs[j.follows].name,j.name.slice(0,2)+'2');
+  const moved=q.slice();
+  moved[j.follows]=.4;
+  const transforms=fk(model,moved);
+  const dot=[2,6,10].reduce((sum,k)=>sum+transforms[j.child][k]*fixed[j.child][k],0);
+  assert(Math.abs(Math.acos(dot)-.8)<1e-6);
+ }
+ const target=paint(surface(240,240),model,q);
+ assert(target.labels.filter(Boolean).length>2000);
+ console.log('flex2',side,'OK');
 }

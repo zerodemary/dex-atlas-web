@@ -29,7 +29,7 @@ function describeProduct(p){
  $('summary').textContent=t(...p.feature);
  $('jumpParams').textContent=t('详细参数 ↓','Specifications ↓');
  $('jumpModel').hidden=!p.assets;
- $('jumpModel').textContent=t('交互模型 ↓','3D model ↓');
+ $('jumpModel').textContent=p.schematic?t('关节示意 ↓','Joint diagram ↓'):t('交互模型 ↓','3D model ↓');
  $('paramTitle').textContent=t('产品参数','Specifications');
  const info=[
   [t('厂商','Manufacturer'),maker],
@@ -59,7 +59,7 @@ function describeProduct(p){
   return a;
  });
  $('credits').replaceChildren(...links);
- $('dots').setAttribute('aria-label',p.model+(p.assets?t(' · 手部模型点阵图',' · Hand halftone'):t(' · 自由度示意',' · DoF diagram')));
+ $('dots').setAttribute('aria-label',p.model+(p.schematic?t(' · 关节示意',' · Joint diagram'):p.assets?t(' · 手部模型点阵图',' · Hand halftone'):t(' · 自由度示意',' · DoF diagram')));
 }
 function jumpTo(id){
  $(id).scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
@@ -72,17 +72,15 @@ async function showRoute(){
  cancelAnimationFrame(pending);
  model=null;
  $('catalog').hidden=!!current;
- $('compare').hidden=!!current;
  $('product').hidden=$('close').hidden=!current;
  $('viewer').hidden=!current?.assets;
  if(!current){
   document.title=t('Dex Atlas · 五指灵巧手图鉴','Dex Atlas · Dexterous hands');
-  if(location.hash==='#specs')$('specs').scrollIntoView({block:'start'});
-  else if(previous){
+  if(previous){
    const state=history.state;
    if(state?.card){
     choose(state.card);
-    $(state.card).querySelector('.space').focus({preventScroll:true});
+    $(state.card).querySelector('.show').focus({preventScroll:true});
    }
    window.scrollTo(0,state?.catalogY??0);
   }
@@ -113,7 +111,7 @@ async function showRoute(){
   gpuReady.then(render=>{gpu=render;if(v===version&&gpu)draw()});
   model=data.model;
   joints=active(model);
-  joint.replaceChildren(...joints.map((j,i)=>new Option(j.name.replace(/^(left|right|l|r|lh|rh)_/,''),i)));
+  joint.replaceChildren(...joints.map((j,i)=>new Option(jointLabel(j),i)));
   $('status').textContent='';
   $('stage').hidden=$('reset').disabled=false;
   reset();labels();

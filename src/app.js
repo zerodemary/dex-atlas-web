@@ -6,7 +6,7 @@ function node(tag,text){
  el.textContent=text;
  return el;
 }
-// Shared labels keep profile and comparison measurements aligned.
+// Bilingual profile measurements.
 function specLabels(){
  return {
   linearSpeed:t('手部速度','Hand speed'),opening:t('单次张开','Opening time'),
@@ -45,52 +45,16 @@ async function assetData(p,side){
  }
  return cache.get(file);
 }
-function catalog(){
+function catalog(flipped=[]){
  document.documentElement.lang=en?'en':'zh-CN';
  if(!current)document.title=t('Dex Atlas · 五指灵巧手图鉴','Dex Atlas · Dexterous hands');
  $('lang').textContent=t('EN','中文');
  $('heading').textContent=t('五指灵巧手','Five-finger hands');
  $('license').textContent=t('许可与署名','Licenses & credits');
- $('specTitle').textContent=t('厂商规格对比','Manufacturer specifications');
- $('note').textContent=t('数据来自厂商，指尖输出力与触觉感知范围是不同指标。横线表示没有同口径数据。本站未进行实机或仿真测试。','Manufacturer figures. Force output and tactile sensing range are distinct. Dashes mean comparable data is unavailable. No independent physical or simulation tests.');
  cards.replaceChildren();
- $('compare').textContent=t('规格对比 ↓','Specs ↓');
  layoutControls();
- products.forEach(productCard);
+ products.forEach((p,i)=>productCard(p,i,flipped.includes(p.id)));
  setLayout(stacked);
- const table=node('table','');
- const head=table.createTHead().insertRow();
- head.append(node('th',t('型号','Model')),...products.map(p=>{
-  const th=node('th',p.name);
-  th.append(node('br',''),t(...p.edition));
-  return th;
- }));
- const body=table.createTBody();
- function row(label,values){
-  const tr=body.insertRow();
-  tr.append(node('th',label));
-  for(const value of values){
-   const td=tr.insertCell();
-   td.append(value);
-  }
- }
- row(t('厂商','Maker'),products.map(p=>p.maker??(p.id==='wuji'?'WUJI':'Sharpa')));
- row(t('主动自由度','Active DoF'),products.map(p=>p.measure==='active'?String(p.dof):'—'));
- row(t('总自由度','Total DoF'),products.map(p=>String(p.total??(p.measure==='total'?p.dof:'—'))));
- row(t('设计','Design'),products.map(p=>t(...p.feature)));
- for(const [key,label] of Object.entries(specLabels())){
-  row(label,products.map(p=>specValue(p,key)));
- }
- row(t('资料','Sources'),products.map(p=>{
-  const references=block('references');
-  p.sources.forEach((url,i)=>{
-   const link=node('a',i?t('补充资料 ↗','Reference ↗'):t('厂商官网 ↗','Website ↗'));
-   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
-   references.append(link);
-  });
-  return references;
- }));
- $('table').replaceChildren(table);
 }
 const full=surface(canvas.width,canvas.height),quick=surface(canvas.width/2,canvas.height/2);
 function draw(fast=false){
@@ -126,8 +90,24 @@ function reset(){
  yaw.value=pitch.value=joint.selectedIndex=0;
  selectJoint();
 }
+// Keep the manufacturer's ID visible when identifying individual digits.
+function jointLabel(j){
+ const id=j.name.replace(/^(left|right|l|r|lh|rh)_/,'');
+ const match=/^(FF|MF|RF|LF|TH|WR)J?([1-5])$/.exec(id);
+ if(!match)return id;
+ const [,part,n]=match;
+ const digit={
+  FF:t('食指','Index'),MF:t('中指','Middle'),RF:t('无名指','Ring'),
+  LF:t('小指','Little'),TH:t('拇指','Thumb'),WR:t('腕部','Wrist')
+ }[part];
+ let motion='';
+ if(part==='WR'&&current.schematic)motion=n==='1'?t('俯仰',' pitch'):t('偏摆',' yaw');
+ if(part==='TH'&&current.schematic)motion=['',' IP',' MCP',' CMC',t('对指',' opposition')][n];
+ if(!['TH','WR'].includes(part))motion=['',' DIP',' PIP',' MCP',t('侧摆',' spread'),t('掌骨旋转',' metacarpal')][n];
+ return id+' · '+digit+motion;
+}
 function labels(){
- $('modelTitle').textContent=t('交互模型','Interactive model');
+ $('modelTitle').textContent=current.schematic?t('三维关节示意','Joint diagram'):t('交互模型','Interactive model');
  $('variant').textContent=t(...current.variant);
  $('right').textContent=t('右手','Right');
  $('left').textContent=t('左手','Left');
@@ -142,10 +122,11 @@ function labels(){
  for(const s of ['left','right'])$(s).setAttribute('aria-pressed',s===side);
  const asset=current.assets[side];
  $('urdf').href=asset.url;
- $('urdf').textContent=(current.id==='shadow'?'Menagerie MJCF':t('官方 URDF','Official URDF'))+' · '+asset.url.split('/blob/')[1].slice(0,8);
+ $('urdf').textContent=current.schematic?t('关节数据来源 · 手册图 1-4','Joint data · Manual fig. 1-4'):(current.id==='shadow'?'Menagerie MJCF':t('官方 URDF','Official URDF'))+' · '+asset.url.split('/blob/')[1].slice(0,8);
  if(!model)return;
+ joints.forEach((j,i)=>joint.options[i].text=jointLabel(j));
  const mass=+(model.links.reduce((sum,l)=>sum+l.mass,0)*1000).toFixed(3);
- $('stats').textContent=current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
+ $('stats').textContent=current.schematic?t('19 个可调关节。四指末节按 1∶1 跟随中节。角度采用右手软件限位，左手为镜像。连杆尺寸和轴向仅作示意。','19 controls. Each non-thumb DIP follows its PIP 1:1. Right-hand software limits, mirrored for the left hand. Link lengths and axes are illustrative.'):current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
  selectJoint();
 }
 let pointer;
@@ -181,8 +162,7 @@ $('lang').onclick=()=>{
  en=!en;
  const focused=focusId;
  const flipped=[...document.querySelectorAll('.turn.flipped')].map(item=>item.closest('article').id);
- catalog();
- for(const id of flipped)$(id).querySelector('.flip').click();
+ catalog(flipped);
  choose(focused);
  if(current){
   choose(current.id);

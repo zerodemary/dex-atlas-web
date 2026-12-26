@@ -102,6 +102,43 @@
       "开发支持",
       "Developer tools",
       "SDK · ROS 2 · MuJoCo · Isaac Lab"
+    ],
+    [
+      "最小抓握范围",
+      "Minimum grip range",
+      "6 mm"
+    ],
+    [
+      "最大指尖力",
+      "Max. fingertip force",
+      "≥ 10 N"
+    ],
+    [
+      "腕部俯仰 / 偏摆（软件限位）",
+      "Wrist pitch / yaw (software)",
+      "−65° … 45° / ±35°"
+    ],
+    [
+      "被动关节联动",
+      "Passive coupling",
+      "四指 DIP 与 PIP 以 1∶1 联动",
+      "DIP follows PIP 1:1 on four fingers"
+    ],
+    [
+      "触觉采样率 / 响应时间",
+      "Tactile sampling / response",
+      "60 Hz / 10 ms"
+    ],
+    [
+      "触觉采样点",
+      "Tactile sampling points",
+      "312（可定制）",
+      "312 (customizable)"
     ]
+  ],
+  "schematic": true,
+  "variant": [
+    "按手册绘制的关节示意，非官方 URDF。",
+    "Illustrative joint layout based on the manual. No vendor URDF."
   ]
 }

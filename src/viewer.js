@@ -27,11 +27,11 @@ function fk(m,q){
  let n=0;
  for(const j of m.joints){
   const base=mult(poses[j.parent],frame(j.origin));
-  poses[j.child]=j.type==='fixed'?base:mult(base,axisR(j.axis,q[n++]))
+  poses[j.child]=j.type==='fixed'?base:mult(base,axisR(j.axis,q[j.follows??n++]))
  }
  return poses
 }
-const active=m=>m.joints.filter(j=>j.type!=='fixed');
+const active=m=>m.joints.filter(j=>j.type!=='fixed'&&j.follows===undefined);
 const meshCache=new Map();
 function unpack(key){
  if(meshCache.has(key))return meshCache.get(key);
@@ -59,14 +59,14 @@ function surface(w,h){
 function viewTransform(m,yaw,pitch){
  const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
  const z=m.brand==='shadow'?.104:m.brand==='wuji'?.101:.089;
- const offset=(m.side==='right'?1:-1)*(m.brand==='shadow'?.017:.03);
+ const offset=(m.side==='right'?1:-1)*(m.brand==='shadow'?.017:m.schematic?.018:.03);
  return [-sa,ca,0,-ca*offset,-st*ca,-st*sa,ct,-ct*z+st*sa*offset,ct*ca,ct*sa,st,-st*z-ct*sa*offset];
 }
 function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
  const {w,h,rgba,zBuffer:depth,labels}=target;
  depth.fill(-Infinity);labels.fill(0);rgba.fill(0);
  const poses=fk(m,q);
- const height=m.brand==='shadow'?.238:m.brand==='wuji'?.214:.187;
+ const height=m.brand==='shadow'?.238:m.brand==='wuji'?.214:m.schematic?.21:.187;
  const camera=viewTransform(m,yaw,pitch);
  for(let i=4;i<8;i++)camera[i]*=-1;
  const scale=Math.min(h*.855/height,w/.222)*mag;
@@ -74,7 +74,7 @@ function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
   const obj=m.links[li],hi=selected===li;
   for(const [key,origin,sign,file] of obj.visual){
    const pad=/distal_pst|elastomer|sensor_frame|pads/.test(file);
-   const dark=m.brand==='wuji'||/VL|mount|cylinder/.test(file);
+   const dark=m.brand==='wuji'||/VL|mount|cylinder|graphite|knuckle/.test(file);
    const color=hi?[255,119,49]:pad?[62,68,75]:dark?[104,111,121]:[216,223,230];
    const {idx,pos,f,n,p,light}=unpack(key),A=mult(mult(camera,poses[li]),frame(origin));
    for(let i=0;i<12;i++)if(i%4!==3)A[i]*=sign[i%4];

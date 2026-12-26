@@ -33,7 +33,7 @@ async function createRenderer(){
     g.setAttribute('normal',new T.BufferAttribute(n,3));
     g.setIndex(new T.BufferAttribute(idx,1));
     const mat=/distal_pst|sensor_frame|pads|elastomer/.test(filename)?pad:
-     /cylinder|VL|mount/.test(filename)||m.brand==='wuji'?dark:silver;
+     /cylinder|VL|mount|graphite|knuckle/.test(filename)||m.brand==='wuji'?dark:silver;
     const mesh=new T.Mesh(g,mat);
     mesh.matrixAutoUpdate=false;
     scene.add(mesh);

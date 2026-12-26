@@ -71,6 +71,37 @@
       "标准 / 最大 STF 数量",
       "Standard / maximum STF count",
       "2 / 5"
+    ],
+    [
+      "小指掌骨屈曲",
+      "Little-finger metacarpal",
+      "辅助小指与拇指对指",
+      "Supports opposition to the thumb"
+    ],
+    [
+      "四指侧摆",
+      "Finger abduction / adduction",
+      "各指可独立控制",
+      "Independently controlled"
+    ],
+    [
+      "开发平台",
+      "Software",
+      "ROS"
+    ],
+    [
+      "四指掌指关节屈伸（E3M5 模型）",
+      "MCP flexion (E3M5 model)",
+      "−15° … 90°"
+    ],
+    [
+      "四指侧摆（E3M5 模型）",
+      "Finger spread (E3M5 model)",
+      "±20°"
     ]
+  ],
+  "scope": [
+    "产品数据采用 Shadow Dexterous Hand 标准版。模型角度来自 E3M5 的关节限位。",
+    "Specifications are for the standard Shadow Dexterous Hand. Model angles reflect E3M5 joint limits."
   ]
 }
