@@ -1,40 +1,23 @@
 {
   "id": "sharpa",
   "name": "Sharpa Wave",
-  "model": "Sharpa Wave W01",
-  "edition": [
-    "W01",
-    "W01"
-  ],
-  "specs": {
-    "dimensions": "208 × 90 × 50 mm",
-    "mass": [
-      "1.3 kg（称重条件未注明）",
-      "1.3 kg (weighing conditions unspecified)"
-    ],
-    "force": [
-      "20 N（测试条件未注明）",
-      "20 N (test conditions unspecified)"
-    ],
-    "repeatability": [
-      "±1 mm（指尖）",
-      "±1 mm (fingertip)"
-    ],
-    "interface": "1000BASE-T · 500 Hz",
-    "grip": "150 N",
-    "diameterMin": "10 mm",
-    "tactile": "240 × 240 · 180 fps"
-  },
-  "maker": "Sharpa",
-  "shape": 5,
-  "drive": "unknown",
-  "dof": 22,
+  "model": "Sharpa Wave W02",
+  "edition": ["W02", "W02"],
+  "variant": ["W02 · 从 D01S 提取手部", "W02 · Hand subtree from D01S"],
+  "dof": 21,
   "measure": "active",
-  "feature": [
-    "配备 22 个专用驱动模块和指尖触觉传感器。",
-    "22 proprietary actuator modules with fingertip tactile sensing."
-  ],
-  "sources": [
-    "https://www.sharpa.com/zh/pages/w01"
-  ]
+  "feature": ["指尖视触觉传感器，手指与手掌覆盖电子皮肤。", "Optical tactile fingertips with electronic skin on the fingers and palm."],
+  "specs": {
+    "dimensions": "188 × 87.5 × 40 mm",
+    "mass": "< 750 g",
+    "speed": "3 Hz",
+    "diameterMin": "0 mm",
+    "ip": ["裸手 IP54，配官方手套 IP67", "IP54 bare, IP67 with official glove"],
+    "tipRange": "5 mN – 30 N",
+    "tipResolution": "5 mN · 1 mm",
+    "skinRange": "0.1 – 20 N",
+    "skinResolution": "0.1 N @ 10 mm² · 5 mm"
+  },
+  "sources": ["https://www.sharpa.com/zh/pages/w02"],
+  "photoUrl": "https://www.sharpa.com/cdn/shop/files/w02.png?v=1790220698&width=960"
 }

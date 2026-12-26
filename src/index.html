@@ -2,8 +2,9 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deft Atlas · WUJI Hand &amp; Sharpa Wave</title>
-<meta name="description" content="WUJI Hand 第一代与 Sharpa Wave W01 厂商规格及交互式 URDF 模型">
+<title>Deft Atlas · WUJI Hand 2 &amp; Sharpa Wave W02</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="WUJI Hand 2 与 Sharpa Wave W02 厂商规格及交互式 URDF 模型">
 <link rel="stylesheet" href="atlas.css">
 <script type="module" src="atlas.js"></script>
 </head>
@@ -14,10 +15,11 @@
 <div id="cards"></div>
 <section id="viewer" hidden>
 <div class="line"><h2 id="modelTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+<p id="variant"></p>
 <div id="tabs" class="line"><div><button id="right"></button><button id="left"></button></div><button id="reset"></button></div>
 <div id="status" role="status"></div><button id="retry" hidden></button>
 <div id="stage" hidden>
-<canvas width="540" height="480" id="hand"></canvas>
+<canvas width="720" height="640" id="hand"></canvas>
 <div id="controls">
 <label><span id="rotateLabel"></span><input type="range" id="yaw" min="-180" max="180"><output id="az"></output></label>
 <label><span id="tiltLabel"></span><input type="range" id="pitch" min="-90" max="90"><output id="el"></output></label>

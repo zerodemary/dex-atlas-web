@@ -53,5 +53,13 @@ table{font-size:13px}
 }
 article .line{width:100%}
 article .line span{font-size:12px}
-article svg{align-self:stretch;width:100%;height:clamp(116px,33vw,180px);background:radial-gradient(#d8dfe7 .75px,transparent 1px) 50% 50%/12px 12px}
 article h2{margin-bottom:-6px}
+.visual{width:100%;display:grid;place-items:center;aspect-ratio:1.1;grid-template: minmax(0,1fr) / minmax(0,1fr);overflow:hidden;border-radius:12px;background:radial-gradient(ellipse,#e7ecf1,#fbfcfd 76%)}
+.visual canvas,.visual img{height:100%;width:100%;min-height:0;background:none;touch-action:pan-y;object-fit:contain;grid-area:1/1}
+article a{font-size:13px;text-underline-offset:3px;align-self:center;padding:6px 0;color:var(--dim)}
+#variant{margin:0 0 8px}
+@media(max-width:360px){
+ article .line{gap:3px}
+ article small{padding:3px 5px}
+ article .line span{font-size:11px}
+}

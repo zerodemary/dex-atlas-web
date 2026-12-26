@@ -1,11 +1,11 @@
 {
   "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "manifest.json": "2613f115af7a30623394d958c1e7010f4b6b92cf35785c10bc52dbba5b08d451",
-  "sharpa-left.json": "e52e44692d51c5d8f13056ebf62335d3e3ca909c786de7d14810f8800a7da4ec",
+  "manifest.json": "fcacdfd0baae5feaedc1eb293f7664d324ba62a92b903db4d82b2ecbd14bed3d",
+  "sharpa-left.json": "431b931f16f6cafd43558a0910c4bf17356e8f006dd1e1dca3c836a4cd50fd74",
   "sharpa-license.txt": "f6a348fca3d77ddf60e66a3288b060e09b12afdebeabc6fc490b272ecfa10e43",
   "sharpa-notice.txt": "bee17b99ba47b327197e75f2d62e3fadbff246f6e4b84e15550afe12fbd2f3d6",
-  "sharpa-right.json": "636e32329c88153bb8c56c1d1f75b154b8fcba809d9775e478c6bccff1006c93",
-  "wuji-left.json": "50d44ea18d925f32552aab1ca71581d62e244b9e61ee3aecb445890a738e2867",
+  "sharpa-right.json": "b4177cf5a9e7c130cc449b19950464b38ccfecc29b5514294d46575de0b5c209",
+  "wuji-left.json": "ae51a6480193ddb1884b44020a0c0f82ac25f4f291279e4c1c0f895160addf15",
   "wuji-license.txt": "38b27e3155e0c1c8d6f3e909e7a00359a302085dfd9ae963b52a91cbbe25afa3",
-  "wuji-right.json": "c684870f86494d80cfec44fd3b3913155ea64ec5f06c8b2cd7bd163305ef7f71"
+  "wuji-right.json": "5c888bc6345f64855a0a4bac0b7339ae248d393c2a3ac4b7688e2dfd749c354d"
 }

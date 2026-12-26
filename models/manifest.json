@@ -1,114 +1,369 @@
 {
-  "wuji": {
-    "repo": "wuji-technology/wuji-description",
-    "commit": "21af8a041ede95e8e8c9993db85a2dd7c4646e72",
-    "files": {
-      "hand/body/urdf/right.urdf": "dd7b0e5d6ccaca746a1e31c3f3e603a20b20dbee",
-      "hand/body/meshes/right/right_palm_link.STL": "77f1580b1f7192244e887be16c4d3758f5a2920f",
-      "hand/body/meshes/right/right_finger1_link1.STL": "91f95543d97ea133cb14b3c1a46fbd9febe7695c",
-      "hand/body/meshes/right/right_finger1_link2.STL": "23cd635c7a94db27050aca37a70aba6697399a13",
-      "hand/body/meshes/right/right_finger1_link3.STL": "edef709eff99c7afa58348c1a2b989d7b62efc76",
-      "hand/body/meshes/right/right_finger1_link4.STL": "5b307609dcd76919afb62f259e4b333182d62254",
-      "hand/body/meshes/right/right_finger1_tip_link.STL": "c6077e6f993a33073a8b248c6a855d42b260548d",
-      "hand/body/meshes/right/right_finger2_link1.STL": "d9b8472dc47c7d0fb2a0899352e9ad8fce556438",
-      "hand/body/meshes/right/right_finger2_link2.STL": "8e5f5dd11766e4879ad6cec0841c96fd93730aa9",
-      "hand/body/meshes/right/right_finger2_link3.STL": "b67bcdce649741961debd2bb92446588c74cae96",
-      "hand/body/meshes/right/right_finger2_link4.STL": "db6ff4d8fed84b8ae8ce8d83751ea13fd8dd9595",
-      "hand/body/meshes/right/right_finger2_tip_link.STL": "806b1ef9320de059c477f16d9db7791466e71c01",
-      "hand/body/meshes/right/right_finger3_link1.STL": "6b1e76cac9c6dde7fdb9b6239b741467a9473e52",
-      "hand/body/meshes/right/right_finger3_link2.STL": "2f766b5705422fa2eda965741d1d7c226d2293f7",
-      "hand/body/meshes/right/right_finger3_link3.STL": "5b10e7c783781d2dedf12a0741869d6b51c10f86",
-      "hand/body/meshes/right/right_finger3_link4.STL": "e5a0b4857b3812f7ccf7dfa2d29ad18164e96f2b",
-      "hand/body/meshes/right/right_finger3_tip_link.STL": "ae004224749d0c88e69b99acf97383cb5c316a53",
-      "hand/body/meshes/right/right_finger4_link1.STL": "68db5f87ad1c5e9babfe2ad4e903c47a5ce86dff",
-      "hand/body/meshes/right/right_finger4_link2.STL": "f795f88061976fd8f17325ecac6ce902990a9f1a",
-      "hand/body/meshes/right/right_finger4_link3.STL": "7c60f289101545c3d6450f3c13a67139ed0eda17",
-      "hand/body/meshes/right/right_finger4_link4.STL": "421d3cbdb95a3bed5ba07d039b52b69aa481deee",
-      "hand/body/meshes/right/right_finger4_tip_link.STL": "5fb7479918b5124c8abd7fbf79286225617292a7",
-      "hand/body/meshes/right/right_finger5_link1.STL": "09c47cd7677673ee940e3d3dbb600034299e4380",
-      "hand/body/meshes/right/right_finger5_link2.STL": "c8232467f8b1f51dc24c9cab1fc9a6fff264cfb7",
-      "hand/body/meshes/right/right_finger5_link3.STL": "61d66e6f55a99177e65c1394a2cafdd19de5614b",
-      "hand/body/meshes/right/right_finger5_link4.STL": "a7c3b1b6d06851c1c036acbb3b252c77735f5cc1",
-      "hand/body/meshes/right/right_finger5_tip_link.STL": "fcf578401fae06a825818bffeab419fd82446ea2",
-      "hand/body/urdf/left.urdf": "88d5467038a53706e4a0ef7202bdfa00c3b46e09",
-      "hand/body/meshes/left/left_palm_link.STL": "9505086ef6043c92e888ba6d5a1f673d58a1c986",
-      "hand/body/meshes/left/left_finger1_link1.STL": "816a674f7e920960ac680ff53f06689a85ec584a",
-      "hand/body/meshes/left/left_finger1_link2.STL": "5be7a4875d33c0f86b773519dc793368b7779446",
-      "hand/body/meshes/left/left_finger1_link3.STL": "6ec961a0f01593a0caa6a00b538a9fb64eac3e30",
-      "hand/body/meshes/left/left_finger1_link4.STL": "9b14a31e9595f10f76559cce89b426cf468e401b",
-      "hand/body/meshes/left/left_finger1_tip_link.STL": "b61ee8173ece2f9eec92e4ddadc6286c7f3f3c93",
-      "hand/body/meshes/left/left_finger2_link1.STL": "cd6755197c8a7476320f47a7a5ef3a2106f72234",
-      "hand/body/meshes/left/left_finger2_link2.STL": "85ffd2b7f2522f95cc4d23b134a921ade2af1461",
-      "hand/body/meshes/left/left_finger2_link3.STL": "0a7ad52502818d3c4b50ba9cec71f5cb929680e2",
-      "hand/body/meshes/left/left_finger2_link4.STL": "728cb85828c30dc3f47e682532b1501bd82a745d",
-      "hand/body/meshes/left/left_finger2_tip_link.STL": "23c28e60c990f1d6e8c8d6e5c7850734f5826129",
-      "hand/body/meshes/left/left_finger3_link1.STL": "10e130725240c42b2c75fce9fb58b682ade1ca9f",
-      "hand/body/meshes/left/left_finger3_link2.STL": "5fb38ad4b49e69b93d99e3b68ec61ba8586b7b34",
-      "hand/body/meshes/left/left_finger3_link3.STL": "3cf6f8369c37fa1c0875024d51ef44db4ddf1d6a",
-      "hand/body/meshes/left/left_finger3_link4.STL": "b34ef07009daaad3f719c8e92e671e33214c3282",
-      "hand/body/meshes/left/left_finger3_tip_link.STL": "9204fe64aef24d74844b5f01bc4dfb864be16dd0",
-      "hand/body/meshes/left/left_finger4_link1.STL": "88d558a2d48243fa294e58838925a622ad94b52d",
-      "hand/body/meshes/left/left_finger4_link2.STL": "0dccdb12f747aafdadb64790a77248b26491d4e8",
-      "hand/body/meshes/left/left_finger4_link3.STL": "4488ddd7fb9b60e92bb9c0d3d8617c42d9f8b173",
-      "hand/body/meshes/left/left_finger4_link4.STL": "381603cc7535ae0a55b7c800f3da5892eb5312e2",
-      "hand/body/meshes/left/left_finger4_tip_link.STL": "7ba567355005d407ab89b0ce09456a5b6843a13d",
-      "hand/body/meshes/left/left_finger5_link1.STL": "2504325d5e5e81719ac54d02c4f3f8474e5109a3",
-      "hand/body/meshes/left/left_finger5_link2.STL": "c77e8c15ccc9e27469756eec01eb6eb4227b49c9",
-      "hand/body/meshes/left/left_finger5_link3.STL": "0e9eebf40467c703f147e352d6e0de4875720174",
-      "hand/body/meshes/left/left_finger5_link4.STL": "f48da614d1f298c52fd11677329a8b5401ee4fb3",
-      "hand/body/meshes/left/left_finger5_tip_link.STL": "b74163478b9802a7530e514906c288373f2354e6"
-    }
-  },
   "sharpa": {
-    "repo": "sharpa-robotics/sharpa-urdf-usd-xml",
     "commit": "8007f8aba499373bf6cae0e5c2d8fd10148cae36",
     "files": {
-      "wave_01/right_sharpa_wave/right_sharpa_wave.urdf": "4619079e00140ff6151530683b73289c5e03310a",
-      "wave_01/right_sharpa_wave/meshes/right_hand_C_MC_visual.STL": "3685a3b5a79917d9f1af8385ee8e318858f90a68",
-      "wave_01/right_sharpa_wave/meshes/right_hand_C_MC.STL": "53b224a1fc7f2f7ffa82e9bfb8eb3f5bee5f0fb8",
-      "wave_01/right_sharpa_wave/meshes/right_thumb_CMC_VL_visual.STL": "14b2d3bc56c7f56abc5baca7577baf434dbba5fd",
-      "wave_01/right_sharpa_wave/meshes/right_thumb_MC_visual.STL": "86b5e87de62e347907427fe71260c6afd2073610",
-      "wave_01/right_sharpa_wave/meshes/right_thumb_MC.STL": "df77b3a89ad8ce1ec597039bc118dfd8eb9df2ab",
-      "wave_01/right_sharpa_wave/meshes/right_thumb_MCP_VL_visual.STL": "5a4fbb3e9b7f9019bb3ce453420857fabf33f0dc",
-      "wave_01/right_sharpa_wave/meshes/right_thumb_PP_visual.STL": "a0054c2c24d127f5beec9c2f9ec0bf7f0ddf67c4",
-      "wave_01/right_sharpa_wave/meshes/right_thumb_PP.STL": "47a58f188235aa66c257c17b1d04fbb9765b0141",
-      "wave_01/right_sharpa_wave/meshes/DP_Visual_HB1_TH.STL": "649ffb4cce24e3bcd33a50c2fc8fe542361bced9",
-      "wave_01/right_sharpa_wave/meshes/DP_HB1_TH.STL": "29250f09fc1a457615b01650effa248542278fe1",
-      "wave_01/right_sharpa_wave/meshes/elastomer_HB1_TH.STL": "a07c8d61d63f72d0fdfb540680cccfd1546017fc",
-      "wave_01/right_sharpa_wave/meshes/right_MCP_VL_visual.STL": "6c296133ecdb9d783f886a06f98bfc23cad3dfc1",
-      "wave_01/right_sharpa_wave/meshes/MCP_VL.STL": "d12d9f34509fd5c83ee9c98f79eaef6997e0f617",
-      "wave_01/right_sharpa_wave/meshes/right_PP_visual.STL": "4e391ee4cce1267c7cdc78ac6299ff8720341cf0",
-      "wave_01/right_sharpa_wave/meshes/right_PP.STL": "81016f8f013d1995b8a99a795c9cb9ad5fb2bbbb",
-      "wave_01/right_sharpa_wave/meshes/right_MP_visual.STL": "d17763d618ec50ad539328a7f39b8f395ba991c0",
-      "wave_01/right_sharpa_wave/meshes/right_MP.STL": "0f4ac46c65be8db0559956a3e3558dbc5556771b",
-      "wave_01/right_sharpa_wave/meshes/DP_visual_HB1_4F.STL": "442c00f311f59bdfe39f9990ef2b7ab9270286e2",
-      "wave_01/right_sharpa_wave/meshes/DP_HB1_4F.STL": "c30c46a5251b00a0ce79ecd2cfc2d426f60305d3",
-      "wave_01/right_sharpa_wave/meshes/elastomer_HB1_4F.STL": "4d15d8e667cd51cc86abd56c9a64f39d33df405e",
-      "wave_01/right_sharpa_wave/meshes/right_pinky_MC_visual.STL": "921ce00ff1e5bbf9dbb62e5839500fb6c547c536",
-      "wave_01/right_sharpa_wave/meshes/right_pinky_MC.STL": "a0476b8162b5dab4bc907a60d3d2497e8bacd37b",
-      "wave_01/left_sharpa_wave/left_sharpa_wave.urdf": "126e41d6ed464cccdfe528aaee9e473f9276ce8b",
-      "wave_01/left_sharpa_wave/meshes/left_hand_C_MC_visual.STL": "62e64621a36ef1395811b09eb1a4c9800f488734",
-      "wave_01/left_sharpa_wave/meshes/left_hand_C_MC.STL": "9e972ff9280ce0000f1af6f47b8b9fe8fcca6a4b",
-      "wave_01/left_sharpa_wave/meshes/left_thumb_CMC_VL.STL": "34c051e67e4100c5455c742b7ff495d2e75e9b04",
-      "wave_01/left_sharpa_wave/meshes/left_thumb_MC_visual.STL": "7beb79bd5532ce2129faa95f035d8046454c3592",
-      "wave_01/left_sharpa_wave/meshes/left_thumb_MC.STL": "785b7486fe877dd865fa79152d041b62bb9756f2",
-      "wave_01/left_sharpa_wave/meshes/left_thumb_MCP_VL_visual.STL": "6e9c0ed1842496f1ddc5e711878bc04440c65625",
-      "wave_01/left_sharpa_wave/meshes/left_thumb_PP_visual.STL": "7416f3476ab6bbe54aea39a495ea213ee6797a39",
-      "wave_01/left_sharpa_wave/meshes/left_thumb_PP.STL": "48125faa5ccfc40260a22cbae57d783ff4b8de86",
-      "wave_01/left_sharpa_wave/meshes/DP_Visual_HB1_TH.STL": "3070955d8616e1fcb2ad3bd8fb5cdfad25f43e21",
-      "wave_01/left_sharpa_wave/meshes/DP_HB1_TH.STL": "29250f09fc1a457615b01650effa248542278fe1",
-      "wave_01/left_sharpa_wave/meshes/elastomer_HB1_TH.STL": "a07c8d61d63f72d0fdfb540680cccfd1546017fc",
-      "wave_01/left_sharpa_wave/meshes/left_MCP_VL_visual.STL": "fec8facc64a0c19d9c146c9dc98489888a924b79",
-      "wave_01/left_sharpa_wave/meshes/MCP_VL.STL": "f94f1cb775bef372056a5b98fcc8fae17bb30e03",
-      "wave_01/left_sharpa_wave/meshes/left_PP_visual.STL": "dc8ce85f002890582a1ee8db267d4520e24a1d32",
-      "wave_01/left_sharpa_wave/meshes/left_PP.STL": "9305c67c529dc1cd24515d50f8b7a929a155e93e",
-      "wave_01/left_sharpa_wave/meshes/left_MP_visual.STL": "c03a7768e5969991782ee8b73f0dc773ea2391f5",
-      "wave_01/left_sharpa_wave/meshes/left_MP.STL": "56eaa1ed64f45d6abf640750b487c788e482b751",
-      "wave_01/left_sharpa_wave/meshes/DP_visual_HB1_4F.STL": "442c00f311f59bdfe39f9990ef2b7ab9270286e2",
-      "wave_01/left_sharpa_wave/meshes/DP_HB1_4F.STL": "c30c46a5251b00a0ce79ecd2cfc2d426f60305d3",
-      "wave_01/left_sharpa_wave/meshes/elastomer_HB1_4F.STL": "4d15d8e667cd51cc86abd56c9a64f39d33df405e",
-      "wave_01/left_sharpa_wave/meshes/left_pinky_MC_visual.STL": "6a697c8be7675275b3752d7693aa22ca98d6b04c",
-      "wave_01/left_sharpa_wave/meshes/left_pinky_MC.STL": "5959485f2b5e4f16915460e28b4030f3e0d0bca0"
-    }
+      "d01/ha2.0/d01-s-w02/urdf/D01S-W02-T5-WF-FTX-01.urdf": "fbb286a79ec86f49ab86e32f268a6d03865bc800"
+    },
+    "lfs": {
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_hand_C_MC_body.STL": {
+        "hash": "0b5299c6414ee78b0ccb8ec87e0826b486e176e0834318efde8f6ff005e43418",
+        "size": 1643384
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_hand_C_MC_pads.STL": {
+        "hash": "15d7b11996e7bdaa8075904f887d9bc5ca1ed7c3c9cd2207abb68e6828f97bad",
+        "size": 87434
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_DP_rigid.STL": {
+        "hash": "02a83e06246a5de9cd15627c89d368ffa17e4bba9bec5aa4c7d2786be66c28ac",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_MCP_VL.STL": {
+        "hash": "4f0c29e255681b12dec4485cc380fd6596686cb5dba251b5d3c3e256e4fc5168",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_MP_cylinder.STL": {
+        "hash": "7ac7834cd3f89d49560671453ec5cb31e4493869a2edf6fe1d0742a11c3b4761",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_MP_phalanx.STL": {
+        "hash": "b1ff927c157c7cf45018da43a2f049ce98688cb2a98a133e7b8591275d62be04",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_PP_cylinder.STL": {
+        "hash": "af1c36512ee92481daf660c78a186f2c0950bc3b7bee80ebc9f772b228c3c825",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_PP_phalanx.STL": {
+        "hash": "0f9e9e0f83e1fcb353211e9d37a535b011a732cc2853ff4cbf3d7badada859b1",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_index_elastomer.STL": {
+        "hash": "b5d2f2b360ecb3450ea9f3e4ccab437dca9a042735116baeca174099902ae81e",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_DP_rigid.STL": {
+        "hash": "5b1d0de9f168a7a33c1203e780f14d4b122860df742ea2182f771d44ec98d7aa",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_MCP_VL.STL": {
+        "hash": "09fb011ebcd610209cc00b725c25d92fc5e8b295df15c7d7f9dc212520b98a55",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_MP_cylinder.STL": {
+        "hash": "561217d7e5b73e2177e5dbbf20bb6836b697e0dff7a403e853b20cc9ea986233",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_MP_phalanx.STL": {
+        "hash": "2d5d65fd76f5449ab29495fb51f90f114d189f11fd4824cc0e17f15e32d49472",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_PP_cylinder.STL": {
+        "hash": "21b634639c8101c4f1dfcc97797f7b3eba6f4ed68ff8fb1df2f25ae8b9b8c886",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_PP_phalanx.STL": {
+        "hash": "ab139c8d64c6adc5afc60f6d129add2b6d4a81f1402bc392c8fe024836ad24db",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_middle_elastomer.STL": {
+        "hash": "9d0ce09ebc3aacd757f14cbef9cd6bec952b28b6b69c6ed584d01ebb42897f13",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_DP_rigid.STL": {
+        "hash": "86a84d1a7fd3e6fe40142d3dee46d60dd6ebe42e563f72b65dcb1c7591889503",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_MCP_VL.STL": {
+        "hash": "302f3ec2bab12a7c5555a695a559e3ffa1227d1819c463b3b209af3df9ec1e7a",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_MP_cylinder.STL": {
+        "hash": "ad8485b979d6c08817df14ba01219e200688b90c0cd47c0fd131f7ee81723980",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_MP_phalanx.STL": {
+        "hash": "a16356d6a61fd8e672d8a30ea10bbb1ccb78c8ff51a46cad233669501b3d6c54",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_PP_cylinder.STL": {
+        "hash": "ef95dd2e1a4223183daa3ba4fe096fa3ba3ba001e6501b8080e59a3564f7eec4",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_PP_phalanx.STL": {
+        "hash": "0e8d43267bcb98cc0603ab1ee226ba9638cf9dbd136737b736ca838cf48ae7a8",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_pinky_elastomer.STL": {
+        "hash": "18e0b726eabb1daf464d495c8fa63e0360e6266bb4444f99403c76ab6a1d6c74",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_DP_rigid.STL": {
+        "hash": "cd6a706658db3ecf22d7d4b95b9933c0f21ac6764fdd13d0cbaa9d65e051e37f",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_MCP_VL.STL": {
+        "hash": "0fb193b754b9cb5f9cde586bb6f8ac2e445a489239fc3435b5af450bb23f8862",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_MP_cylinder.STL": {
+        "hash": "548abe94f33a9fc37e4f5d8de69e769338446bcf091a7c74a489d51e35a12748",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_MP_phalanx.STL": {
+        "hash": "bace9cc872180bf48df16d36cf81ac3b96e2acf601267a36e793164c1762e640",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_PP_cylinder.STL": {
+        "hash": "afc048a3615c75ffe194e6eb91f173ef0c1b7c5ebe4e2a78122a9d0b0f9d0ea7",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_PP_phalanx.STL": {
+        "hash": "a6785506b9dac39646cda81dd568bb36f42f8dc00749919a14db56c634b29ff7",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_ring_elastomer.STL": {
+        "hash": "a0cb01ab2a8e0fb73f813c3a92fc9bfaeafe0d3758270579ec24438124d03deb",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_CMC_VL.STL": {
+        "hash": "20d644c4e8e23fe4474afa8cce71ca24f84ec37a161963d59e11764412f39fc7",
+        "size": 730284
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_DP_rigid.STL": {
+        "hash": "a5ab2c76a72d7d37b723fa4f961cbf2e87f3a2e73629f241e6f3210ae0c6ecd4",
+        "size": 878784
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_MC.STL": {
+        "hash": "67532def9718fa732a11283e9d19fb6c70d89c838fc8462ee86b340fa1653c1c",
+        "size": 865884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_MCP_VL.STL": {
+        "hash": "7c0bdac2856db13cc275a1616d0d43ae686057b4946d187ac61153e6593395af",
+        "size": 840784
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_PP_cylinder.STL": {
+        "hash": "b7eb5612192d2f152d56f0f9b361f77a9e23f04c05cc352991c925f39a40e500",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_PP_phalanx.STL": {
+        "hash": "c47c70f3bbc9d6a389e762b5f73b63f2e24adccac03231888eadd0a89c21c1f1",
+        "size": 249284
+      },
+      "d01/mesh/visual/wave/w02/W02_L_meshes/left_thumb_elastomer.STL": {
+        "hash": "2c800fddfd84a94735b1f00282d162027d8c64f32620a40210281cd94540c4da",
+        "size": 915284
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_hand_C_MC_body.STL": {
+        "hash": "158a3e8abceeea4f1f609fe773b3515727c2c27fcf6cb11c08c736ad77e2f644",
+        "size": 1643384
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_hand_C_MC_pads.STL": {
+        "hash": "11c531365c172579966933a65f2c918f789d4b57d9187934f9ac2cda05d099af",
+        "size": 87434
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_DP_rigid.STL": {
+        "hash": "464b2ec8b4d331457d82b242bab9581ba09c34ba46debde8e1df071f82aa46a9",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_MCP_VL.STL": {
+        "hash": "d78aaf8d267fb261f0571331612074404f6efb2911e1a4305017252a84a3d960",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_MP_cylinder.STL": {
+        "hash": "93cc14574deb161d608bbe9da119085e7bef46f87a53fcda4e33c9e83be367ef",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_MP_phalanx.STL": {
+        "hash": "18bfa8abf055e2d2cee3454ced49373594d8d5b2a235bfa7228fd6eee1c35e6e",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_PP_cylinder.STL": {
+        "hash": "39bd68b92de692305b9217e56e14b6aa26eccd216cc7f64824f186b3d2a620f7",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_PP_phalanx.STL": {
+        "hash": "dc2403e517305f0264d04d2d5ad96d678abf91004fe519be7a97555c194d784b",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_index_elastomer.STL": {
+        "hash": "74c59cf356768fe33c01d0b77b6e825e28c0fb77ba2f0d47e9aea20e3aa6b2ab",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_DP_rigid.STL": {
+        "hash": "d89e8c68d06618b28b48652f277255310149a93248f94ebc7f6b1eaa91cdad77",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_MCP_VL.STL": {
+        "hash": "f489b3accb0263f48a3ff6d798ae9cfdb954c727301008284edd10c173f282f7",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_MP_cylinder.STL": {
+        "hash": "6b52215e45a2a29766008158ca2db8a222f39e5b31dea104ce4c135d55d113ed",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_MP_phalanx.STL": {
+        "hash": "f649496d6fd3ed83023d819d4502b71e164740c2027918102fbe787e8dd3c2ea",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_PP_cylinder.STL": {
+        "hash": "604667abd447a4ebc6715da6b212152524fce810714a45b1efd6381c5ac96253",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_PP_phalanx.STL": {
+        "hash": "4af0ab04601ba87ca494125951223d8876e1ce2fcbb8d02a4691c282c91bbd63",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_middle_elastomer.STL": {
+        "hash": "88c947f926ba81ebb2224f461e6ced5e66ed4575fd452f21b99093103fbd77f5",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_DP_rigid.STL": {
+        "hash": "54ced05ddda454911efdcb65d6919db29a716c4f2d1c4ccdeeb43e1aeb195dc9",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_MCP_VL.STL": {
+        "hash": "a26de0ef98168568327281e825fda37236a8d26ff6cb9b148a11a1aab903872e",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_MP_cylinder.STL": {
+        "hash": "c23f51bf405cefe9f6fd28271cde8d134da2df674c00a7fabe65dac8c6bc6b7a",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_MP_phalanx.STL": {
+        "hash": "41e6471f74747c61884b0776b9e3f53623da48cb258a802493ddac5b4867138d",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_PP_cylinder.STL": {
+        "hash": "c82a68df7ef818a15acf8e26562a6978e7f3fd809760c464221cc8b0a0964505",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_PP_phalanx.STL": {
+        "hash": "6fb78b01c28075943a989d0afa7e6bfa1a529107ef4266cfcb0e09a08ab772fd",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_pinky_elastomer.STL": {
+        "hash": "110bb9b6fd083023f662623126c89ffc83738765f589b9d56204fb420904b971",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_DP_rigid.STL": {
+        "hash": "8930f2a273e40bb547813868baaa69b1e9424d39d950ee96357d504bf8d318d4",
+        "size": 913784
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_MCP_VL.STL": {
+        "hash": "b38be96d850012bafe58ff14b86868a6d2cf64564516d508db0146d7af5db965",
+        "size": 798884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_MP_cylinder.STL": {
+        "hash": "9dadcdc6dafe1a80d2035b43aaf50a88babd7b958ec1fe29fc69cc0d0cd9c026",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_MP_phalanx.STL": {
+        "hash": "11ead9814ddb79358703c5e0dfb5caed50882cfe22793e8ef6ddd8083a9dc1a9",
+        "size": 705084
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_PP_cylinder.STL": {
+        "hash": "da118b271954e54d17cb727485e19f50262662ad594805be33a879437225b906",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_PP_phalanx.STL": {
+        "hash": "d55ef87ba0417768286bb05a620d3a0002c509c5cb3b15113f89bb4ddd41a6f9",
+        "size": 951884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_ring_elastomer.STL": {
+        "hash": "e09b9a47477cf59dd63b38fc5b626791357886526bf784531eec7cc0be4474bf",
+        "size": 830684
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_CMC_VL.STL": {
+        "hash": "dbee01b97a2a0ec1d639f537fecba89de1e58cb019ad6c1d03c108b88799953a",
+        "size": 730284
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_DP_rigid.STL": {
+        "hash": "87724e9a02dfc98c2d681523dd060d62c56c8052a8243b45cc5cbc069ceb57a1",
+        "size": 878784
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_MC.STL": {
+        "hash": "5116e94cb12724cc9658430a06a4a042ffbfb5d84b8e6a0926775857aece87db",
+        "size": 865884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_MCP_VL.STL": {
+        "hash": "a49ffb4ded9982f6dbcc5aa087662bbe301d8901040be00fcb2b8a20a0e5031b",
+        "size": 840784
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_PP_cylinder.STL": {
+        "hash": "7c9fc5b553d12e7127066c148432bc15470ddabf47c63789dde106f1ac40ac98",
+        "size": 108884
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_PP_phalanx.STL": {
+        "hash": "bd0233ea0178f6443f64ace0a799eeb10bf16fd94d4e6d31684f954d883d5307",
+        "size": 249284
+      },
+      "d01/mesh/visual/wave/w02/W02_R_meshes/right_thumb_elastomer.STL": {
+        "hash": "649c0b6bcabfa2fe72f1b308162284595e6286cf12969a1dc40e132cc16182fd",
+        "size": 915284
+      }
+    },
+    "repo": "sharpa-robotics/sharpa-urdf-usd-xml"
+  },
+  "wuji": {
+    "commit": "21af8a041ede95e8e8c9993db85a2dd7c4646e72",
+    "files": {
+      "hand2/hand2_3/body/meshes/left/l_index_finger_distal.STL": "0b18bb27de50a5ef13d1916e945da5497b600de3",
+      "hand2/hand2_3/body/meshes/left/l_index_finger_middle.STL": "d60665a75aaccd37b51626c4d01805ae469aaa14",
+      "hand2/hand2_3/body/meshes/left/l_index_finger_proximal.STL": "af3969319aa686a93b9205ac065e49c7a9007058",
+      "hand2/hand2_3/body/meshes/left/l_index_finger_proximal_abd.STL": "0ca5a9d3a461d9fd093913b1abed91d56128d4ac",
+      "hand2/hand2_3/body/meshes/left/l_index_finger_tip_sensor_frame.STL": "802a6811e5e92b79102629c3f0fd67bfce8cfc8d",
+      "hand2/hand2_3/body/meshes/left/l_middle_finger_distal.STL": "0b18bb27de50a5ef13d1916e945da5497b600de3",
+      "hand2/hand2_3/body/meshes/left/l_middle_finger_middle.STL": "2f91b04c956919e092dadd299aa754f3d3f1a550",
+      "hand2/hand2_3/body/meshes/left/l_middle_finger_proximal.STL": "2e116aa6a38f6df9e9423b751ea4d6c0f532d12c",
+      "hand2/hand2_3/body/meshes/left/l_middle_finger_proximal_abd.STL": "0db1033d2173496ac8dc33629d53cf79fab778bc",
+      "hand2/hand2_3/body/meshes/left/l_middle_finger_tip_sensor_frame.STL": "802a6811e5e92b79102629c3f0fd67bfce8cfc8d",
+      "hand2/hand2_3/body/meshes/left/l_mount.STL": "dc7cef6c2c32ee877c6cc6fc73720400561e319b",
+      "hand2/hand2_3/body/meshes/left/l_pinky_distal.STL": "8757e541ad8d90dc74d8f47aa876686adcbb5f69",
+      "hand2/hand2_3/body/meshes/left/l_pinky_middle.STL": "416b59314984167f5299c41aecd9a5bbeddc8a96",
+      "hand2/hand2_3/body/meshes/left/l_pinky_proximal.STL": "229c7906bf2f40c435c6a5af6270623d7d7efd25",
+      "hand2/hand2_3/body/meshes/left/l_pinky_proximal_abd.STL": "ba90d143bdf3bc661721813e224f1c27aa7a2036",
+      "hand2/hand2_3/body/meshes/left/l_pinky_tip_sensor_frame.STL": "cedfe41d66df8fbb05ec964bb80e501b9ad9d21f",
+      "hand2/hand2_3/body/meshes/left/l_ring_finger_distal.STL": "e0171dbb812fac847a350b240b5e934d151a8d26",
+      "hand2/hand2_3/body/meshes/left/l_ring_finger_middle.STL": "d60665a75aaccd37b51626c4d01805ae469aaa14",
+      "hand2/hand2_3/body/meshes/left/l_ring_finger_proximal.STL": "09137552ece00123dca488d221c9e7462f7a47b0",
+      "hand2/hand2_3/body/meshes/left/l_ring_finger_proximal_abd.STL": "9c2786485b9155a6632d6c5b1176ec802fd111e8",
+      "hand2/hand2_3/body/meshes/left/l_ring_finger_tip_sensor_frame.STL": "6f5c48136e717d530bdd11b3901eff0342f1ffe5",
+      "hand2/hand2_3/body/meshes/left/l_thumb_distal.STL": "bc6e1462e569684d1fa6b1a10c3c4ab7a7196d22",
+      "hand2/hand2_3/body/meshes/left/l_thumb_middle.STL": "092688f3b1d995441875b444244778624cf2b296",
+      "hand2/hand2_3/body/meshes/left/l_thumb_proximal.STL": "a752d64f34123b28abfd5d8c7e8407d0e86fc1b7",
+      "hand2/hand2_3/body/meshes/left/l_thumb_proximal_abd.STL": "3a3149c02d429908b5c0c03c6cdd7f3f286eca1c",
+      "hand2/hand2_3/body/meshes/left/l_thumb_tip_sensor_frame.STL": "6b0edd448396500c9586b105b7d6ec8c1e603ccb",
+      "hand2/hand2_3/body/meshes/left/l_wrist.STL": "4340501a0d170ae2af9b696ece96eeaa169490a8",
+      "hand2/hand2_3/body/meshes/right/r_index_finger_distal.STL": "2b8a81c51252f6027eb935900d144f60e2fa2701",
+      "hand2/hand2_3/body/meshes/right/r_index_finger_middle.STL": "d9fa008a3002f3bb6fbcc97604a6171ecb774ae3",
+      "hand2/hand2_3/body/meshes/right/r_index_finger_proximal.STL": "b5a3d1ab44d778608366591660acc0ee10442c7a",
+      "hand2/hand2_3/body/meshes/right/r_index_finger_proximal_abd.STL": "e78d62545463c5fd6fb70dc19d298ee7bbb1c900",
+      "hand2/hand2_3/body/meshes/right/r_index_finger_tip_sensor_frame.STL": "39779fe80e94bd8f9990804e2a97e104f62945b8",
+      "hand2/hand2_3/body/meshes/right/r_middle_finger_distal.STL": "34f52efedae5a5f1c757d2acbb9a64bf6d3245e9",
+      "hand2/hand2_3/body/meshes/right/r_middle_finger_middle.STL": "6f1804e627bba37f09c841f42c5ff81d39914d21",
+      "hand2/hand2_3/body/meshes/right/r_middle_finger_proximal.STL": "2941402e4bf7ab844dfce853211e5805131b2a5c",
+      "hand2/hand2_3/body/meshes/right/r_middle_finger_proximal_abd.STL": "7c47ed3fcc30b595d3f8308f43de57839895a9d4",
+      "hand2/hand2_3/body/meshes/right/r_middle_finger_tip_sensor_frame.STL": "5a7cd568000f7b37e22aba97b77e37ee37b7287a",
+      "hand2/hand2_3/body/meshes/right/r_mount.STL": "3433b71a536bff99bc0521a2c3d011672ecc9b71",
+      "hand2/hand2_3/body/meshes/right/r_pinky_distal.STL": "768f94a94dfec8ac8b78682dda4b5e2d488e41bb",
+      "hand2/hand2_3/body/meshes/right/r_pinky_middle.STL": "eb75dc42944dbd32441b8888232992c23e7e73c3",
+      "hand2/hand2_3/body/meshes/right/r_pinky_proximal.STL": "ccd199e7781c74c69772b896f106e8630701f1c4",
+      "hand2/hand2_3/body/meshes/right/r_pinky_proximal_abd.STL": "84bfd01cf3b38a5cc28123288ba0d162b69bd83b",
+      "hand2/hand2_3/body/meshes/right/r_pinky_tip_sensor_frame.STL": "10282390878943a07ba8c98fb199353ec9553e44",
+      "hand2/hand2_3/body/meshes/right/r_ring_finger_distal.STL": "e728488035542321c3ac009c7719bc1a4fcb9105",
+      "hand2/hand2_3/body/meshes/right/r_ring_finger_middle.STL": "7e6d74309f55f8f5466bc152996084c9c40cd41d",
+      "hand2/hand2_3/body/meshes/right/r_ring_finger_proximal.STL": "6fe4db5633d6d4e0479cf3aa2af285e6a06b6c3e",
+      "hand2/hand2_3/body/meshes/right/r_ring_finger_proximal_abd.STL": "c93b08239c5afcc0a90bd20244b152212d4c589b",
+      "hand2/hand2_3/body/meshes/right/r_ring_finger_tip_sensor_frame.STL": "b9b97180dc8456d7c1a1dfeeccb7dc5d44c4cf6a",
+      "hand2/hand2_3/body/meshes/right/r_thumb_distal.STL": "752d83d670d137bc402e1f90b668f8fd1d058404",
+      "hand2/hand2_3/body/meshes/right/r_thumb_middle.STL": "a7290b309a77fa164ee4ef6141b7008c61ea5aa3",
+      "hand2/hand2_3/body/meshes/right/r_thumb_proximal.STL": "5dd9f40bcc348b53874e64941dd9ec42c5aba8d7",
+      "hand2/hand2_3/body/meshes/right/r_thumb_proximal_abd.STL": "7b63daf5c8a5d0e96c154188a4f587135e9566e6",
+      "hand2/hand2_3/body/meshes/right/r_thumb_tip_sensor_frame.STL": "75662b8a547662954fa8277ddc72e679e2efde6f",
+      "hand2/hand2_3/body/meshes/right/r_wrist.STL": "f9dacdae4f38fc728d693d9949accf525f8e0ecb",
+      "hand2/hand2_3/body/urdf/left.urdf": "aff4aad60a09c175b1bc59b108acbfa53d62a4fa",
+      "hand2/hand2_3/body/urdf/right.urdf": "b3246090477c1cfbafdeb4a630fa54906ace2010"
+    },
+    "repo": "wuji-technology/wuji-description"
   }
 }

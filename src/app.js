@@ -10,11 +10,13 @@ function node(tag,text){
 function specLabels(){
  return {
   dimensions:t('整手尺寸','Dimensions'),mass:t('厂商标重','Listed mass'),
-  force:t('指尖力','Fingertip force'),repeatability:t('重复定位精度','Repeatability'),
-  interface:t('通信接口','Interface'),grip:t('握力','Grip force'),
-  static:t('整手抓握最大静载','Max. static grasp load'),vertical:t('竖抓最大静载','Max. vertical static load'),
-  diameterMax:t('最大抓握直径','Max. grasp diameter'),diameterMin:t('最小抓取直径','Min. grasp diameter'),
-  tactile:t('触觉分辨率与帧率','Tactile resolution and rate')
+  speed:t('整手开合','Open / close'),diameterMin:t('最小抓握直径','Min. grasp diameter'),
+  force:t('指尖峰值力','Peak fingertip force'),control:t('控制频率 × 轴数','Control rate × axes'),
+  mode:t('控制模式','Control mode'),interface:t('通信接口','Interface'),
+  backlash:t('关节回差','Backlash'),voltage:t('工作电压','Supply'),
+  ip:t('防护等级','IP rating'),tipRange:t('指尖感知范围','Tip sensing range'),
+  tipResolution:t('指尖力与空间分辨率','Tip force & spatial resolution'),
+  skinRange:t('掌部感知范围','Palm sensing range'),skinResolution:t('掌部力与空间分辨率','Palm force & spatial resolution')
  };
 }
 function specValue(p,key){
@@ -31,26 +33,53 @@ function go(id,hand){
  if(location.hash===hash)showRoute();
  else location.hash=hash;
 }
-function diagram(p){
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','-77 -217 221 232');
- svg.setAttribute('role','img');
- svg.setAttribute('aria-label',t('右手关节投影','Right-hand joint projection'));
- function shape(tag,attrs){
-  const part=document.createElementNS(svg.namespaceURI,tag);
-  for(const [k,v] of Object.entries(attrs))part.setAttribute(k,v);
-  svg.append(part);
+let gpu,gpuReady;
+async function assetData(p,side){
+ const file=p.assets[side].file;
+ if(!cache.has(file)){
+  const promise=fetch('./'+file).then(async res=>{
+   if(!res.ok)throw Error(String(res.status));
+   const data=await res.json();
+   if(data.model.brand!==p.id||data.model.side!==side)throw Error('Model mismatch');
+   Object.assign(GEOMETRY,data.geometry);
+   return data;
+  }).catch(err=>{cache.delete(file);throw err});
+  cache.set(file,promise);
  }
- const points=p.skeleton;
- const ends=new Set(points.map(a=>a[2]));
- const branch=points.filter(a=>a[2]===0);
- const path=points.slice(1).map(([x,y,i])=>'M'+points[i][0]+' '+points[i][1]+'L'+x+' '+y).join(' ');
- shape('polygon',{points:[[0,0],...branch].map(([x,y])=>x+','+y).join(' '),fill:'#e3e8ed',stroke:'#92a2b0','stroke-width':2});
- shape('path',{d:path,stroke:'#536273','stroke-width':5,'stroke-linecap':'round'});
- points.forEach(([cx,cy],i)=>{
-  shape('circle',{cx,cy,r:i===0?8:5.8,fill:ends.has(i)?'#fff':'#f6652d',stroke:ends.has(i)?'#354455':'#f6652d','stroke-width':2.6});
+ return cache.get(file);
+}
+function visual(p){
+ const area=node('div','');
+ area.className='visual';
+ const preview=node('canvas','');
+ preview.width=440;preview.height=400;
+ preview.setAttribute('role','img');
+ preview.setAttribute('aria-label',p.name+t(' · 右手模型',' · Right-hand model'));
+ area.append(preview);
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return;
+  observer.disconnect();
+  assetData(p,'right').then(({model:m})=>{
+   const q=active(m).map(j=>Math.max(j.lower,Math.min(0,j.upper)));
+   const buf=surface(preview.width,preview.height);
+   const c=preview.getContext('2d');
+   let rotation=p.id==='wuji'?-.33:.32,drag,raf;
+   const render=()=>{
+    paint(buf,m,q,rotation,.08,1);
+    c.putImageData(new ImageData(buf.rgba,buf.w,buf.h),0,0);
+   };
+   render();
+   preview.onpointerdown=e=>{preview.setPointerCapture(e.pointerId);drag=[e.clientX,rotation]};
+   preview.onpointermove=e=>{
+    if(!drag)return;
+    rotation=drag[1]+(e.clientX-drag[0])*.018;
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(render);
+   };
+   preview.onlostpointercapture=()=>{drag=null};
+  }).catch(()=>area.textContent=t('模型未加载','Model unavailable'));
  });
- return svg;
+ observer.observe(area);
+ return area;
 }
 function catalog(){
  document.documentElement.lang=en?'en':'zh-CN';
@@ -58,7 +87,7 @@ function catalog(){
  $('heading').textContent=t('五指灵巧手','Five-finger hands');
  $('license').textContent=t('模型许可与署名','Model licenses & credits');
  $('specTitle').textContent=t('厂商规格对比','Manufacturer specifications');
- $('note').textContent=t('数据来自厂商，指尖力测试条件可能不同。横线表示没有同口径数据。本站未进行实机或仿真测试。','Manufacturer figures. Test conditions may differ. Dashes mean comparable data is unavailable. No independent physical or simulation tests.');
+ $('note').textContent=t('数据来自厂商，指尖输出力与触觉感知范围是不同指标。横线表示没有同口径数据。本站未进行实机或仿真测试。','Manufacturer figures. Force output and tactile sensing range are distinct. Dashes mean comparable data is unavailable. No independent physical or simulation tests.');
  cards.replaceChildren();
  for(const p of products){
   const card=node('article','');
@@ -69,8 +98,11 @@ function catalog(){
   action.onclick=()=>go(p.id,'right');
   const top=node('div','');
   top.className='line';
-  top.append(node('small',t(...p.edition)),node('span',t('关节投影','Joint map')));
-  card.append(top,diagram(p),node('h2',p.name),node('span',p.dof+t(' 主动自由度',' active DoF')),action);
+  top.append(node('small',t(...p.edition)),node('span',t('拖动旋转','Rotate')));
+  card.append(top,visual(p),node('h2',p.name),node('span',p.dof+t(' 主动自由度',' active DoF')),action);
+  const link=node('a',t('官方产品图','Official image'));
+  link.href=p.photoUrl;link.target='_blank';link.rel='noopener noreferrer';
+  card.append(link);
   cards.append(card);
  }
  const table=node('table','');
@@ -109,6 +141,13 @@ function draw(fast=false){
  if(pending)cancelAnimationFrame(pending);
  pending=requestAnimationFrame(()=>{
   pending=0;
+  if(gpu){
+   if(canvas.width!==full.w){canvas.width=full.w;canvas.height=full.h}
+   if(gpu(ctx,model,pose,yaw.value/RAD,pitch.value/RAD,joints[i].child)){
+    canvas.dataset.renderer='three';return;
+   }
+  }
+  canvas.dataset.renderer='canvas';
   const target=fast?quick:full;
   if(canvas.width!==target.w){canvas.width=target.w;canvas.height=target.h}
   paint(target,model,pose,yaw.value/RAD,pitch.value/RAD,.92,joints[i].child,!fast);
@@ -129,6 +168,7 @@ function reset(){
 }
 function labels(){
  $('modelTitle').textContent=current.name+' · '+t(...current.edition);
+ $('variant').textContent=t(...current.variant);
  $('right').textContent=t('右手','Right');
  $('left').textContent=t('左手','Left');
  $('reset').textContent=t('复位','Reset');
@@ -145,7 +185,7 @@ function labels(){
  $('urdf').textContent=t('官方 URDF','Official URDF')+' · '+asset.url.split('/blob/')[1].slice(0,8);
  if(!model)return;
  const mass=+(model.links.reduce((sum,l)=>sum+l.mass,0)*1000).toFixed(3);
- $('stats').textContent=t('模型质量 '+mass+' g（连杆之和） · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','Model mass '+mass+' g (link sum). Orange marks the selected child link. Kinematics only, no collision checks.');
+ $('stats').textContent=t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
  selectJoint();
 }
 async function showRoute(){
@@ -160,24 +200,18 @@ async function showRoute(){
  if(!current)return;
  $('stage').hidden=$('retry').hidden=$('reset').disabled=true;
  $('stats').textContent='';
+ delete canvas.dataset.renderer;
  $('status').textContent=t('正在加载模型…','Loading model…');
  labels();
  $('viewer').scrollIntoView({block:'start'});
- const file=current.assets[side].file;
  try{
-  if(!cache.has(file)){
-   const res=await fetch('./'+file);
-   if(!res.ok)throw Error(String(res.status));
-   const data=await res.json();
-   if(data.model.brand!==id||data.model.side!==side)throw Error('Model mismatch');
-   cache.set(file,data);
-  }
+  gpuReady??=createRenderer().catch(()=>null);
+  const data=await assetData(current,side);
   if(v!==version)return;
-  const data=cache.get(file);
-  Object.assign(GEOMETRY,data.geometry);
+  gpuReady.then(render=>{gpu=render;if(v===version&&gpu)draw()});
   model=data.model;
   joints=active(model);
-  joint.replaceChildren(...joints.map((j,i)=>new Option(j.name.replace(/^(left|right)_/,''),i)));
+  joint.replaceChildren(...joints.map((j,i)=>new Option(j.name.replace(/^(left|right|l|r)_/,''),i)));
   $('status').textContent='';
   $('stage').hidden=$('reset').disabled=false;
   reset();labels();

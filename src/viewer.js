@@ -19,6 +19,11 @@ function frame([x,y,z,r,p,w]){
 }
 function fk(m,q){
  const poses=m.links.map(()=>I);
+ // Map the WUJI mount frame (-Z longitudinal) to the shared display frame.
+ if(m.brand==='wuji'){
+  const s=m.side==='right'?1:-1;
+  poses[0]=[0,s,0,0,s,0,0,0,0,0,-1,0];
+ }
  let n=0;
  for(const j of m.joints){
   const base=mult(poses[j.parent],frame(j.origin));
@@ -50,24 +55,32 @@ function surface(w,h){
  const rgba=new Uint8ClampedArray(4*w*h),zBuffer=new Float32Array(w*h),labels=new Uint8Array(w*h);
  return {w,h,rgba,zBuffer,labels}
 }
+// Center the neutral pose of each hand. Rotate about that same point in both renderers.
+function viewTransform(m,yaw,pitch){
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
+ const z=m.brand==='wuji'?.101:.089;
+ const offset=(m.side==='right'?1:-1)*.03;
+ return [-sa,ca,0,-ca*offset,-st*ca,-st*sa,ct,-ct*z+st*sa*offset,ct*ca,ct*sa,st,-st*z-ct*sa*offset];
+}
 function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
  const {w,h,rgba,zBuffer:depth,labels}=target;
  depth.fill(-Infinity);labels.fill(0);rgba.fill(0);
  const poses=fk(m,q);
- const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
- const height=m.brand==='wuji'?.199:.208;
- const camera=[-sa,ca,0,0,st*ca,st*sa,-ct,ct*height/2,ct*ca,ct*sa,st,-st*height/2];
+ const height=m.brand==='wuji'?.214:.187;
+ const camera=viewTransform(m,yaw,pitch);
+ for(let i=4;i<8;i++)camera[i]*=-1;
  const scale=Math.min(h*.855/height,w/.222)*mag;
  for(let li=0;li<m.links.length;li++){
   const obj=m.links[li],hi=selected===li;
-  const pad=/elastomer|tip_link/.test(obj.name),small=/VL/.test(obj.name);
-  let color=hi?[255,119,49]:pad?[71,77,84]:small?[117,126,135]:[216,223,230];
-  for(const [key,origin,sign] of obj.visual){
+  for(const [key,origin,sign,file] of obj.visual){
+   const pad=/elastomer|sensor_frame|pads/.test(file);
+   const dark=m.brand==='wuji'||/VL|mount|cylinder/.test(file);
+   const color=hi?[255,119,49]:pad?[62,68,75]:dark?[104,111,121]:[216,223,230];
    const {idx,pos,f,n,p,light}=unpack(key),A=mult(mult(camera,poses[li]),frame(origin));
    for(let i=0;i<12;i++)if(i%4!==3)A[i]*=sign[i%4];
    for(let i=0;i<pos.length;i+=3){
      const x=pos[i],y=pos[i+1],z=pos[i+2];
-     p[i]=w*.5+scale*((m.side==='right'?-1:1)*ca*.022+A[0]*x+A[1]*y+A[2]*z+A[3]);
+     p[i]=w*.5+scale*(A[0]*x+A[1]*y+A[2]*z+A[3]);
      p[i+1]=h*.5+scale*(A[4]*x+A[5]*y+A[6]*z+A[7]);
      p[i+2]=scale*(A[8]*x+A[9]*y+A[10]*z+A[11]);
      const a=n[i],b=n[i+1],c=n[i+2];
@@ -117,4 +130,4 @@ function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
  }
  return target
 }
-export {paint,active,surface,RAD,fk};
+export {paint,active,surface,RAD,fk,frame,mult,unpack};

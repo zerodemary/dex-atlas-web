@@ -3,6 +3,8 @@ import {createHash} from 'node:crypto';
 import {posix} from 'node:path';
 import assert from 'node:assert/strict';
 
+import {MeshoptSimplifier} from 'meshoptimizer';
+await MeshoptSimplifier.ready;
 const root=process.env.MODEL_ROOT||'.cache';
 const manifest=JSON.parse(readFileSync('models/manifest.json'));
 const pins={
@@ -36,15 +38,20 @@ function indexed(bytes){
   }
   if(new Set(face).size===3) triangles.push(...face);
  }
- assert(ids.size<=65536&&triangles.length);
- return [points,triangles].map(values=>{
+ const target=3*Math.min(triangles.length/3,Math.max(200,Math.floor(triangles.length/24)));
+ const [indices]=MeshoptSimplifier.simplify(Uint32Array.from(triangles),Float32Array.from(points),3,target,.003);
+ const [remap,n]=MeshoptSimplifier.compactMesh(indices);
+ assert(n<=65536&&indices.length);
+ const compact=new Int16Array(n*3);
+ for(let i=0;i<remap.length;i++)if(remap[i]<n)compact.set(points.slice(i*3,i*3+3),remap[i]*3);
+ return [compact,indices].map(values=>{
   const buf=Buffer.alloc(values.length*2);
   values.forEach((x,i)=>buf.writeUInt16LE(x&65535,i*2));
   return buf.toString('base64');
  });
 }
 
-// Only the four pinned URDFs, with no nested same-name elements or scaled meshes.
+// Only the three pinned URDFs, with no nested same-name elements or scaled meshes.
 const blocks=(xml,tag)=>[...xml.matchAll(new RegExp('<'+tag+'\\b[^>]*>[\\s\\S]*?</'+tag+'>','g'))].map(m=>m[0]);
 const tagOf=(xml,tag)=>xml.match(new RegExp('<'+tag+'\\b[^>]*>'))?.[0]||'';
 const attr=(tag,key)=>tag.match(new RegExp('\\b'+key+'="([^"]+)"'))?.[1];
@@ -59,29 +66,36 @@ function origin(xml){
 }
 function parse(brand,side,geometry){
  const {files,repo,commit}=manifest[brand];
- const path=brand==='sharpa'?`wave_01/${side}_sharpa_wave/${side}_sharpa_wave.urdf`:`hand/body/urdf/${side}.urdf`;
+ const path=brand==='sharpa'?'d01/ha2.0/d01-s-w02/urdf/D01S-W02-T5-WF-FTX-01.urdf':`hand2/hand2_3/body/urdf/${side}.urdf`;
  const xml=checked(brand,path,files[path]).toString().replace(/<!--[\s\S]*?-->/g,'');
+ const linkXml=blocks(xml.replace(/<link\s+name="([^"]+)"\s*\/>/g,'<link name="$1"></link>'),'link');
+ const rootName=brand==='sharpa'?side+'_hand_C_MC':side[0]+'_mount';
+ const included=new Set([rootName]),jointXml=[];
+ // Pinned files are parent-first. Stop at the hand root, excluding D01 wrist and arm.
+ for(const j of blocks(xml,'joint')){
+  if(!included.has(attr(tagOf(j,'parent'),'link')))continue;
+  included.add(attr(tagOf(j,'child'),'link'));
+  jointXml.push(j);
+ }
  const meshes=new Set();
- const links=blocks(xml,'link').map(link=>{
+ const links=linkXml.filter(l=>included.has(attr(tagOf(l,'link'),'name'))).map(link=>{
   const name=attr(tagOf(link,'link'),'name');
-  const mass=Number(attr(tagOf(link,'mass'),'value'));
-  assert(name&&Number.isFinite(mass));
+  const mass=tagOf(link,'mass')?Number(attr(tagOf(link,'mass'),'value')):null;
+  assert(name&&(mass===null||Number.isFinite(mass)));
   const visual=[];
-  for(const kind of ['visual','collision']) for(const part of blocks(link,kind)){
+  for(const part of blocks(link,'visual')){
    const mesh=tagOf(part,'mesh'), uri=attr(mesh,'filename');
-   const file=uri.startsWith('package://')?'wave_01/'+uri.slice(10):posix.join(posix.dirname(path),uri);
-   const key=files[file];
+   const file=posix.join(posix.dirname(path),uri);
+   const key=files[file]||manifest[brand].lfs?.[file]?.hash;
    assert(key&&!attr(mesh,'scale'),uri);
    meshes.add(file);
-   if(kind==='visual'){
-    geometry[key]??=indexed(checked(brand,file,key));
-    visual.push([key,origin(part),[1,1,1]]);
-   }
+   geometry[key]??=indexed(readFileSync(root+'/'+brand+'/'+file));
+   visual.push([key,origin(part),[1,1,1],file.split('/').pop()]);
   }
   return {name,mass,visual};
  });
  const names=links.map(l=>l.name);
- const joints=blocks(xml,'joint').map(xml=>{
+ const joints=jointXml.map(xml=>{
   const tag=tagOf(xml,'joint'), type=attr(tag,'type');
   const index=k=>names.indexOf(attr(tagOf(xml,k),'link'));
   const j={name:attr(tag,'name'),type,parent:index('parent'),child:index('child'),origin:origin(xml)};
@@ -100,8 +114,10 @@ function parse(brand,side,geometry){
   seen.add(j.child);
  }
  assert.equal(seen.size,links.length);
- assert.equal(joints.filter(j=>j.type==='revolute').length,brand==='wuji'?20:22);
- assert.equal((xml.match(/<mesh\b/g)||[]).length,blocks(xml,'visual').length+blocks(xml,'collision').length);
+ assert.equal(joints.filter(j=>j.type==='revolute').length,brand==='wuji'?20:21);
+ assert.equal(names[0],rootName);
+ assert.equal(links.length,brand==='wuji'?33:32);
+ assert.equal(meshes.size,brand==='wuji'?27:37);
  return {side,brand,links,joints,meshCount:meshes.size,url:`https://github.com/${repo}/blob/${commit}/${path}`};
 }
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
@@ -117,6 +133,19 @@ for(const [brand,pin] of Object.entries(pins)){
    writeFileSync(root+'/'+brand+'/'+file,new Uint8Array(await res.arrayBuffer()));
   }
   checked(brand,file,sha);
+ }
+ for(const [file,{hash,size}] of Object.entries(manifest[brand].lfs||{})){
+  assert(!file.includes('..')&&!file.startsWith('/'));
+  const local=root+'/'+brand+'/'+file;
+  if(!existsSync(local)){
+   const res=await fetch('https://media.githubusercontent.com/media/'+repo+'/'+commit+'/'+file);
+   assert(res.ok,file);
+   mkdirSync(posix.dirname(local),{recursive:true});
+   writeFileSync(local,new Uint8Array(await res.arrayBuffer()));
+  }
+  const bytes=readFileSync(local);
+  assert.equal(bytes.length,size);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,file);
  }
  for(const side of ['right','left']){
   const geometry={};
