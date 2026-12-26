@@ -1,7 +1,107 @@
 {
- "id":"flex2","name":"Xynova Flex 2","model":"Xynova Flex 2","maker":"Xynova · 曦诺未来",
- "edition":["Flex 2","Flex 2"],"dof":19,"measure":"active","total":23,
- "feature":["腱绳与直驱混合传动，19 个主动关节配合 4 个被动关节。","Hybrid tendon and direct drive with 19 active and 4 passive joints."],
- "specs":{"mass":["≤ 2 kg（含前臂）","≤ 2 kg with forearm"],"dimensions":["406 × 176 × 82.5 mm（含前臂，±3%）","406 × 176 × 82.5 mm with forearm (±3%)"],"voltage":"48 V","speed":["2 次/秒（官网）","2 cycles/s (product page)"],"opening":["0.5 秒（手册）","0.5 s (manual)"]},
- "sources":["https://www.xynova.ai/zh/xynova-flex-2","https://docs.xynova.ai/content/flex2__user-manual__en-US/r20261209101458462-9c066a75/document.html"]
+  "id": "flex2",
+  "name": "Xynova Flex 2",
+  "model": "Xynova Flex 2",
+  "maker": "Xynova · 曦诺未来",
+  "edition": [
+    "Flex 2",
+    "Flex 2"
+  ],
+  "dof": 19,
+  "measure": "active",
+  "total": 23,
+  "feature": [
+    "腱绳与直驱混合传动，19 个主动关节配合 4 个被动关节。",
+    "Hybrid tendon and direct drive with 19 active and 4 passive joints."
+  ],
+  "specs": {
+    "mass": [
+      "≤ 2 kg（含前臂）",
+      "≤ 2 kg with forearm"
+    ],
+    "dimensions": [
+      "406 × 176 × 82.5 mm（含前臂，±3%）",
+      "406 × 176 × 82.5 mm with forearm (±3%)"
+    ],
+    "voltage": "48 V",
+    "speed": [
+      "2 次/秒（官网）",
+      "2 cycles/s (product page)"
+    ],
+    "opening": [
+      "0.5 秒（手册）",
+      "0.5 s (manual)"
+    ],
+    "interface": [
+      "EtherCAT、CAN FD，深度相机使用 USB-C",
+      "EtherCAT, CAN FD, USB-C for depth camera"
+    ]
+  },
+  "sources": [
+    "https://www.xynova.ai/zh/xynova-flex-2",
+    "https://docs.xynova.ai/content/flex2__user-manual__en-US/r20261209101458462-9c066a75/document.html"
+  ],
+  "scope": [
+    "开合频率来自产品页，其余技术数据采用 Flex 2 用户手册 V2.8 的口径。",
+    "Cycle rate from the product page. Other figures follow the Flex 2 user manual V2.8."
+  ],
+  "details": [
+    [
+      "传动方式",
+      "Transmission",
+      "腱绳与直驱混合",
+      "Tendon and direct drive"
+    ],
+    [
+      "被动关节",
+      "Passive joints",
+      "4"
+    ],
+    [
+      "抓握提拉负载上限",
+      "Max. lifting load in grasp",
+      "12 kg"
+    ],
+    [
+      "掌心向上抓握质量上限",
+      "Max. mass, palm up",
+      "10 kg"
+    ],
+    [
+      "掌部握力",
+      "Palm grip force",
+      "≥ 60 N"
+    ],
+    [
+      "触觉灵敏度",
+      "Tactile sensitivity",
+      "0.1 N"
+    ],
+    [
+      "触觉布局",
+      "Tactile layout",
+      "指尖、手掌三轴，指腹单轴",
+      "Three-axis fingertips and palm, single-axis finger pads"
+    ],
+    [
+      "重复定位精度",
+      "Repeatability",
+      "≤ ±0.3 mm"
+    ],
+    [
+      "额定电流 / 最大电流",
+      "Rated / maximum current",
+      "3 A / 5 A"
+    ],
+    [
+      "工作温度",
+      "Operating temperature",
+      "−10 – 50 °C"
+    ],
+    [
+      "开发支持",
+      "Developer tools",
+      "SDK · ROS 2 · MuJoCo · Isaac Lab"
+    ]
+  ]
 }

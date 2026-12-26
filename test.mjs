@@ -15,8 +15,15 @@ const licenses=read('dist/NOTICE.txt','utf8');
 const bundle=read('dist/'+files.find(f=>/^atlas-.*[.]js$/.test(f)),'utf8');
 assert(page.includes('Dex Atlas')&&!/Deft Atlas/i.test(page+bundle));
 assert(!bundle.includes('原图'));
-for(const [id,dof,measure] of [['flex2',19,'active'],['optimus',11,'total'],['neo',22,'total'],['shadow',20,'active'],['mimic',15,'active']]){
+for(const id of ['catalog','product','dots','facts','viewer','credits'])assert(page.includes('id="'+id+'"'));
+assert(bundle.includes('function showRoute(')&&bundle.includes('function openProduct('));
+for(const [id,dof,measure] of [['wuji',20,'active'],['sharpa',21,'active'],['flex2',19,'active'],['optimus',11,'total'],['neo',22,'total'],['shadow',20,'active'],['mimic',15,'active']]){
  const p=JSON.parse(read('src/'+id+'.json'));
+ assert(p.details.length>0);
+ for(const row of p.details){
+  assert([3,4].includes(row.length)&&row.every(x=>typeof x==='string'&&x.trim()));
+  assert(row.every(x=>bundle.includes(x)));
+ }
  assert.equal(p.measure,measure);
  assert.equal(p.dof,dof);
  assert(bundle.includes(p.model)&&p.sources.every(url=>bundle.includes(url)));

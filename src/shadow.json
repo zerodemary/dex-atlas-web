@@ -1,8 +1,76 @@
 {
- "id":"shadow","name":"Shadow Hand","model":"Shadow Dexterous Hand","maker":"Shadow Robot",
- "edition":["E 系列","E series"],"variant":["E3M5 · 含手腕，不含前臂","E3M5 · Includes wrist, excludes forearm"],
- "dof":20,"measure":"active","total":24,
- "feature":["五指腱驱手，20 个主动自由度与 4 个欠驱动运动，含腕部。","20 driven and 4 underactuated motions, wrist included."],
- "specs":{"mass":["4.3 kg（整套）","4.3 kg (assembly)"],"interface":"EtherCAT","host":"1 kHz"},
- "sources":["https://shadowrobot.com/dexterous-hand-series/","https://github.com/google-deepmind/mujoco_menagerie/tree/0b8773ab17a2472e819ac366cd9f73d4df352435/shadow_hand"]
+  "id": "shadow",
+  "name": "Shadow Hand",
+  "model": "Shadow Dexterous Hand",
+  "maker": "Shadow Robot",
+  "edition": [
+    "E 系列",
+    "E series"
+  ],
+  "variant": [
+    "E3M5 · 含手腕，不含前臂",
+    "E3M5 · Includes wrist, excludes forearm"
+  ],
+  "dof": 20,
+  "measure": "active",
+  "total": 24,
+  "feature": [
+    "五指腱驱手，20 个主动自由度与 4 个欠驱动运动，含腕部。",
+    "20 driven and 4 underactuated motions, wrist included."
+  ],
+  "specs": {
+    "mass": [
+      "4.3 kg（整套）",
+      "4.3 kg (assembly)"
+    ],
+    "interface": "EtherCAT",
+    "host": "1 kHz"
+  },
+  "sources": [
+    "https://shadowrobot.com/dexterous-hand-series/",
+    "https://github.com/google-deepmind/mujoco_menagerie/tree/0b8773ab17a2472e819ac366cd9f73d4df352435/shadow_hand"
+  ],
+  "details": [
+    [
+      "驱动器",
+      "Actuators",
+      "20 个直流电机",
+      "20 DC motors"
+    ],
+    [
+      "欠驱动运动",
+      "Underactuated motions",
+      "4"
+    ],
+    [
+      "单指关节数（拇指除外）",
+      "Joints per non-thumb finger",
+      "4"
+    ],
+    [
+      "拇指关节数",
+      "Thumb joints",
+      "5"
+    ],
+    [
+      "腕关节数",
+      "Wrist joints",
+      "2"
+    ],
+    [
+      "腱绳载荷传感器",
+      "Tendon load sensors",
+      "40"
+    ],
+    [
+      "惯性测量单元",
+      "Inertial measurement units",
+      "1"
+    ],
+    [
+      "标准 / 最大 STF 数量",
+      "Standard / maximum STF count",
+      "2 / 5"
+    ]
+  ]
 }

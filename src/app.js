@@ -30,11 +30,6 @@ const yaw=$('yaw'),pitch=$('pitch'),angle=$('angle'),joint=$('joint');
 const cache=new Map();
 let current,side,model,joints,pose,version=0,pending=0;
 const format=x=>(x*RAD).toFixed(1)+'°';
-function go(id,hand){
- const hash='#'+id+'/'+hand;
- if(location.hash===hash)showRoute();
- else location.hash=hash;
-}
 let gpu,gpuReady;
 async function assetData(p,side){
  const file=p.assets[side].file;
@@ -50,108 +45,9 @@ async function assetData(p,side){
  }
  return cache.get(file);
 }
-function visual(p,top){
- const area=node('div','');
- area.className='visual';
- const preview=node('canvas','');
- preview.width=440;preview.height=400;
- preview.setAttribute('role','img');
- preview.setAttribute('aria-label',p.model+t(' · 右手模型',' · Right-hand model'));
- let rotation=p.id==='wuji'?-.33:.32,drag,raf,render;
- let rotating=false,loading=false,photo;
- const toggle=node('button','');
- toggle.className='toggle';
- const update=()=>{
-  toggle.replaceChildren(icon('rotate'),rotating?t('复位','Reset'):t('旋转','Rotate'));
-  toggle.setAttribute('aria-label',p.model+' '+toggle.textContent);
-  area.setAttribute('aria-busy',String(loading));
- };
- function showPhoto(){
-  rotating=false;
-  area.replaceChildren(photo);
-  update();
- }
- async function rotate(){
-  rotating=true;
-  update();
-  if(loading)return;
-  if(!render){
-   loading=true;
-   update();
-   try{
-    const {model:m}=await assetData(p,'right');
-    const q=active(m).map(j=>Math.max(j.lower,Math.min(0,j.upper)));
-    const buf=surface(preview.width,preview.height);
-    const c=preview.getContext('2d');
-    render=()=>{
-     paint(buf,m,q,rotation,.08,1);
-     c.putImageData(new ImageData(buf.rgba,buf.w,buf.h),0,0);
-    };
-   }catch{
-    if(photo)showPhoto();
-    else area.textContent=t('模型未加载','Model unavailable');
-    return;
-   }finally{
-    loading=false;
-    update();
-   }
-  }
-  if(!rotating)return;
-  render();
-  area.replaceChildren(preview);
- }
- function modelOnly(){
-  photo=null;
-  toggle.remove();
-  top.append(node('span',t('拖动旋转','Rotate')));
-  area.replaceChildren();
-  const observer=new IntersectionObserver(entries=>{
-   if(!entries.some(e=>e.isIntersecting))return;
-   observer.disconnect();
-   rotate();
-  });
-  observer.observe(area);
- }
- if(p.photo){
-  photo=node('img','');
-  photo.alt=p.model+t(' · 官方产品图',' · Official product image');
-  photo.draggable=false;
-  photo.onerror=modelOnly;
-  photo.src=p.photo;
-  // Touch browsers may suppress the click following a drag. Use pointerup
-  // for touch and ignore the matching synthesized click, keeping keyboard input.
-  const switchView=()=>{if(rotating){rotation=p.id==='wuji'?-.33:.32;showPhoto()}else rotate()};
-  let lastTouch=-Infinity;
-  toggle.onpointerup=e=>{
-   if(e.isPrimary&&e.pointerType==='touch'&&toggle.contains(document.elementFromPoint(e.clientX,e.clientY))){
-    lastTouch=e.timeStamp;
-    switchView();
-   }
-  };
-  toggle.onclick=e=>{
-   if(e.detail===0||e.timeStamp-lastTouch>500)switchView();
-  };
-  top.append(toggle);
-  showPhoto();
- }else modelOnly();
- area.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  area.setPointerCapture(e.pointerId);
-  drag=[e.clientX,e.clientY,rotation,e.pointerId];
- };
- area.onpointermove=e=>{
-  if(!drag||e.pointerId!==drag[3])return;
-  const dx=e.clientX-drag[0];
-  if(!rotating&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-drag[1])))return;
-  rotation=drag[2]+dx*.018;
-  if(!rotating)rotate();
-  else if(render){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
- };
- area.onlostpointercapture=()=>{drag=null};
- return area;
-}
 function catalog(){
  document.documentElement.lang=en?'en':'zh-CN';
+ if(!current)document.title=t('Dex Atlas · 五指灵巧手图鉴','Dex Atlas · Dexterous hands');
  $('lang').textContent=t('EN','中文');
  $('heading').textContent=t('五指灵巧手','Five-finger hands');
  $('license').textContent=t('许可与署名','Licenses & credits');
@@ -231,13 +127,13 @@ function reset(){
  selectJoint();
 }
 function labels(){
- $('modelTitle').textContent=current.name+' · '+t(...current.edition);
+ $('modelTitle').textContent=t('交互模型','Interactive model');
  $('variant').textContent=t(...current.variant);
  $('right').textContent=t('右手','Right');
  $('left').textContent=t('左手','Left');
  $('reset').textContent=t('复位','Reset');
  $('retry').textContent=t('重新加载','Retry');
- $('close').setAttribute('aria-label',t('关闭模型','Close model'));
+
  $('rotateLabel').textContent=t('旋转','Rotate');
  $('tiltLabel').textContent=t('俯仰','Tilt');
  $('angleLabel').textContent=t('关节角','Angle');
@@ -251,41 +147,6 @@ function labels(){
  const mass=+(model.links.reduce((sum,l)=>sum+l.mass,0)*1000).toFixed(3);
  $('stats').textContent=current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
  selectJoint();
-}
-async function showRoute(){
- const v=++version;
- const [id,hand]=location.hash.slice(1).split('/');
- current=products.find(p=>p.id===id&&p.assets);
- side=hand==='left'?'left':'right';
- cancelAnimationFrame(pending);
- model=null;
- for(const p of products)$(p.id).classList.toggle('selected',p===current);
- $('viewer').hidden=!current;
- if(!current)return;
- choose(current.id);
- $('stage').hidden=$('retry').hidden=$('reset').disabled=true;
- $('stats').textContent='';
- delete canvas.dataset.renderer;
- $('status').textContent=t('正在加载模型…','Loading model…');
- labels();
- $('viewer').scrollIntoView({block:'start'});
- try{
-  gpuReady??=createRenderer().catch(()=>null);
-  const data=await assetData(current,side);
-  if(v!==version)return;
-  gpuReady.then(render=>{gpu=render;if(v===version&&gpu)draw()});
-  model=data.model;
-  joints=active(model);
-  joint.replaceChildren(...joints.map((j,i)=>new Option(j.name.replace(/^(left|right|l|r)_/,''),i)));
-  $('status').textContent='';
-  $('stage').hidden=$('reset').disabled=false;
-  reset();labels();
- }catch(err){
-  if(v!==version)return;
-  $('status').textContent=t('模型暂时无法加载，仍可查看规格。','Model unavailable. Specifications remain available.');
-  $('retry').hidden=false;
-  console.error(err);
- }
 }
 let pointer;
 canvas.onpointerdown=e=>{
@@ -311,19 +172,28 @@ $('reset').onclick=reset;
 $('reset').onpointerup=e=>{
  if(e.isPrimary&&e.pointerType==='touch'&&document.elementFromPoint(e.clientX,e.clientY)===e.currentTarget)reset();
 };
-$('left').onclick=()=>go(current.id,'left');
-$('right').onclick=()=>go(current.id,'right');
-$('close').onclick=()=>{
- const target=$(current.id);
- location.hash='';
- target.scrollIntoView({block:'center'});
-};
+$('left').onclick=()=>changeSide('left');
+$('right').onclick=()=>changeSide('right');
+$('close').onclick=backToCatalog;
+$('jumpParams').onclick=()=>jumpTo('parameters');
+$('jumpModel').onclick=()=>jumpTo('viewer');
 $('lang').onclick=()=>{
- en=!en;catalog();
+ en=!en;
+ const focused=focusId;
+ const flipped=[...document.querySelectorAll('.turn.flipped')].map(item=>item.closest('article').id);
+ catalog();
+ for(const id of flipped)$(id).querySelector('.flip').click();
+ choose(focused);
  if(current){
-  $(current.id).classList.add('selected');
-  if(model)labels();else showRoute();
+  choose(current.id);
+  describeProduct(current);
+  if(model)labels();
+  else if(current.assets)showRoute();
  }
 };
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&current)backToCatalog();
+});
+history.scrollRestoration='manual';
 window.addEventListener('hashchange',showRoute);
 grain();catalog();showRoute();

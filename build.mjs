@@ -45,7 +45,7 @@ for(const name of ['three.core.min.js','three.module.min.js']){
 }
 for(const p of interactive)for(const side of ['left','right'])write('dist/'+p.assets[side].file,verified(p.id+'-'+side+'.json'));
 const js=read('src/viewer.js','utf8').replace('export const','const').replace(/export \{.*\};/,'')+
- '\nconst products='+JSON.stringify(products)+';\n'+read('src/gpu.js','utf8')+'\n'+read('src/deck.js','utf8')+'\n'+read('src/app.js','utf8');
+ '\nconst products='+JSON.stringify(products)+';\n'+read('src/gpu.js','utf8')+'\n'+read('src/deck.js','utf8')+'\n'+read('src/profile.js','utf8')+'\n'+read('src/app.js','utf8');
 const css=read('src/style.css');
 const assets={js,css};
 let html=read('src/index.html','utf8');

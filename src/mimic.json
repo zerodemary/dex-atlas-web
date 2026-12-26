@@ -1,7 +1,79 @@
 {
- "id":"mimic","name":"mimic hand M1","model":"mimic hand M1","maker":"Mimic Robotics",
- "edition":["M1","M1"],"dof":15,"measure":"active","total":21,
- "feature":["滑轮引导双向腱驱，15 个主动自由度与 6 个耦合自由度。","Pulley-guided tendon drive with 15 actuated and 6 coupled degrees of freedom."],
- "specs":{"sustained":["25 N（手指伸直）","25 N (extended)"],"backlash":"< 0.3°","sensing":["法向力、切向力和多点接触位置","Normal and tangential force, multiple contact locations"]},
- "sources":["https://www.mimicrobotics.com/en/blog/solving-dexterity-a-full-stack-approach"]
+  "id": "mimic",
+  "name": "mimic hand M1",
+  "model": "mimic hand M1",
+  "maker": "Mimic Robotics",
+  "edition": [
+    "M1",
+    "M1"
+  ],
+  "dof": 15,
+  "measure": "active",
+  "total": 21,
+  "feature": [
+    "滑轮引导双向腱驱，15 个主动自由度与 6 个耦合自由度。",
+    "Pulley-guided tendon drive with 15 actuated and 6 coupled degrees of freedom."
+  ],
+  "specs": {
+    "sustained": [
+      "25 N（手指伸直）",
+      "25 N (extended)"
+    ],
+    "backlash": "< 0.3°",
+    "sensing": [
+      "法向力、切向力和多点接触位置",
+      "Normal and tangential force, multiple contact locations"
+    ]
+  },
+  "sources": [
+    "https://www.mimicrobotics.com/en/blog/solving-dexterity-a-full-stack-approach"
+  ],
+  "details": [
+    [
+      "耦合自由度",
+      "Coupled DoF",
+      "6"
+    ],
+    [
+      "传动方式",
+      "Transmission",
+      "滑轮引导双向腱驱",
+      "Bidirectional, pulley-guided tendons"
+    ],
+    [
+      "稳态负载（圆柱强力抓握）",
+      "Steady payload, cylindrical power grasp",
+      "> 25 kg"
+    ],
+    [
+      "反驱力矩",
+      "Backdrive torque",
+      "< 0.05 N·m"
+    ],
+    [
+      "力估计灵敏度",
+      "Force estimation sensitivity",
+      "< 0.1 N"
+    ],
+    [
+      "指尖定位精度（闭环）",
+      "Fingertip accuracy, closed loop",
+      "± 0.18 mm"
+    ],
+    [
+      "四指 MCP / PIP / DIP 活动范围",
+      "Finger MCP / PIP / DIP range",
+      "135° / 135° / 130°"
+    ],
+    [
+      "拇指 CMC1 / CMC2 / MCP / IP 活动范围",
+      "Thumb CMC1 / CMC2 / MCP / IP range",
+      "90° / 70° / 100° / 110°"
+    ],
+    [
+      "主动风冷风量",
+      "Cooling airflow",
+      "0.7 m³/min"
+    ]
+  ]
 }

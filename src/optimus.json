@@ -1,7 +1,43 @@
 {
- "id":"optimus","name":"Optimus","model":"Tesla Optimus Gen 2","maker":"Tesla",
- "edition":["Gen 2","Gen 2"],"dof":11,"measure":"total",
- "feature":["第二代人形机器人的五指手，每根手指均具备触觉感知。","The Gen 2 humanoid hand has tactile sensing on all five fingers."],
- "specs":{"sensing":["五指触觉","Tactile sensing on all fingers"]},
- "sources":["https://www.tesla.com/AI","https://www.youtube.com/watch?v=cpraXaw7dyc"]
+  "id": "optimus",
+  "name": "Optimus",
+  "model": "Tesla Optimus Gen 2",
+  "maker": "Tesla",
+  "edition": [
+    "Gen 2",
+    "Gen 2"
+  ],
+  "dof": 11,
+  "measure": "total",
+  "feature": [
+    "第二代人形机器人的五指手，每根手指均具备触觉感知。",
+    "The Gen 2 humanoid hand has tactile sensing on all five fingers."
+  ],
+  "specs": {
+    "sensing": [
+      "五指触觉",
+      "Tactile sensing on all fingers"
+    ]
+  },
+  "sources": [
+    "https://www.tesla.com/AI",
+    "https://www.youtube.com/watch?v=cpraXaw7dyc"
+  ],
+  "scope": [
+    "数据对应 Tesla 第二代发布视频，未将单手自由度推定为主动关节数。",
+    "Figures refer to the Gen 2 launch video. No actuator count is inferred from the hand DoF."
+  ],
+  "details": [
+    [
+      "所属平台",
+      "Platform",
+      "Tesla Optimus Gen 2"
+    ],
+    [
+      "形态",
+      "Form",
+      "人形机器人集成手",
+      "Integrated humanoid hand"
+    ]
+  ]
 }

@@ -2,22 +2,56 @@
   "id": "wuji",
   "name": "WUJI Hand 2",
   "model": "WUJI Hand 2",
-  "edition": ["第二代", "Gen 2"],
-  "variant": ["2.3 · 裸手（含安装座）", "2.3 · Bare with mount"],
+  "edition": [
+    "第二代",
+    "Gen 2"
+  ],
+  "variant": [
+    "2.3 · 裸手（含安装座）",
+    "2.3 · Bare with mount"
+  ],
   "dof": 20,
   "measure": "active",
-  "feature": ["可反驱旋转关节，支持全对指和侧摆。", "Backdrivable rotary joints with opposition and lateral motion."],
+  "feature": [
+    "可反驱旋转关节，支持全对指和侧摆。",
+    "Backdrivable rotary joints with opposition and lateral motion."
+  ],
   "specs": {
-    "dimensions": ["约 180 × 80 × 40 mm", "Approx. 180 × 80 × 40 mm"],
+    "dimensions": [
+      "约 180 × 80 × 40 mm",
+      "Approx. 180 × 80 × 40 mm"
+    ],
     "force": "≥ 12 N",
     "control": "1,000 Hz × 20",
     "interface": "100BASE-T",
-    "mode": ["MIT 力位混合控制", "MIT hybrid force and position control"],
-    "speed": ["≥ 4 次/秒", "≥ 4 cycles/s"],
+    "mode": [
+      "MIT 力位混合控制",
+      "MIT hybrid force and position control"
+    ],
+    "speed": [
+      "≥ 4 次/秒",
+      "≥ 4 cycles/s"
+    ],
     "backlash": "< 1°",
     "voltage": "12 V DC",
     "diameterMin": "0 mm"
   },
-  "sources": ["https://wuji.tech/zh/hand2"],
-  "photoUrl": "https://wuji.tech/assets/images/hand2/p6-back.webp"
+  "sources": [
+    "https://wuji.tech/zh/hand2"
+  ],
+  "photoUrl": "https://wuji.tech/assets/images/hand2/p6-back.webp",
+  "details": [
+    [
+      "关节结构",
+      "Joint design",
+      "可反驱旋转直驱",
+      "Backdrivable rotary direct drive"
+    ],
+    [
+      "手指运动",
+      "Finger motion",
+      "全对指、侧摆",
+      "Opposition and lateral motion"
+    ]
+  ]
 }

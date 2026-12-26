@@ -2,22 +2,50 @@
   "id": "sharpa",
   "name": "Sharpa Wave",
   "model": "Sharpa Wave W02",
-  "edition": ["W02", "W02"],
-  "variant": ["W02 · 从 D01S 提取手部", "W02 · Hand subtree from D01S"],
+  "edition": [
+    "W02",
+    "W02"
+  ],
+  "variant": [
+    "W02 · 从 D01S 提取手部",
+    "W02 · Hand subtree from D01S"
+  ],
   "dof": 21,
   "measure": "active",
-  "feature": ["指尖视触觉传感器，手指与手掌覆盖电子皮肤。", "Optical tactile fingertips with electronic skin on the fingers and palm."],
+  "feature": [
+    "指尖视触觉传感器，手指与手掌覆盖电子皮肤。",
+    "Optical tactile fingertips with electronic skin on the fingers and palm."
+  ],
   "specs": {
     "dimensions": "188 × 87.5 × 40 mm",
     "mass": "< 750 g",
     "speed": "3 Hz",
     "diameterMin": "0 mm",
-    "ip": ["裸手 IP54，配官方手套 IP67", "IP54 bare, IP67 with official glove"],
+    "ip": [
+      "裸手 IP54，配官方手套 IP67",
+      "IP54 bare, IP67 with official glove"
+    ],
     "tipRange": "5 mN – 30 N",
     "tipResolution": "5 mN · 1 mm",
     "skinRange": "0.1 – 20 N",
     "skinResolution": "0.1 N @ 10 mm² · 5 mm"
   },
-  "sources": ["https://www.sharpa.com/zh/pages/w02"],
-  "photoUrl": "https://www.sharpa.com/cdn/shop/files/w02.png?v=1790220698&width=960"
+  "sources": [
+    "https://www.sharpa.com/zh/pages/w02"
+  ],
+  "photoUrl": "https://www.sharpa.com/cdn/shop/files/w02.png?v=1790220698&width=960",
+  "details": [
+    [
+      "指尖传感",
+      "Fingertip sensor",
+      "视触觉传感器",
+      "Optical tactile sensor"
+    ],
+    [
+      "电子皮肤",
+      "Electronic skin",
+      "手指及手掌",
+      "Fingers and palm"
+    ]
+  ]
 }

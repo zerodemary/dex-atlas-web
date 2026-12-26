@@ -1,7 +1,49 @@
 {
- "id":"neo","name":"1X NEO","model":"1X NEO","maker":"1X Technologies",
- "edition":["NEO","NEO"],"dof":22,"measure":"total",
- "feature":["家用机器人 NEO 的单手有 22 个自由度，手部防护等级为 IP68。","NEO’s hands each have 22 degrees of freedom and IP68 protection."],
- "specs":{"ip":["手部 IP68","IP68 hands"],"linearSpeed":"8.0 m/s"},
- "sources":["https://www.1x.tech/neo"]
+  "id": "neo",
+  "name": "1X NEO",
+  "model": "1X NEO",
+  "maker": "1X Technologies",
+  "edition": [
+    "NEO",
+    "NEO"
+  ],
+  "dof": 22,
+  "measure": "total",
+  "feature": [
+    "家用机器人 NEO 的单手有 22 个自由度，手部防护等级为 IP68。",
+    "NEO’s hands each have 22 degrees of freedom and IP68 protection."
+  ],
+  "specs": {
+    "ip": [
+      "手部 IP68",
+      "IP68 hands"
+    ],
+    "linearSpeed": "8.0 m/s"
+  },
+  "sources": [
+    "https://www.1x.tech/neo"
+  ],
+  "scope": [
+    "手部速度和防护等级均为 1X 的手部指标。整机驱动方式单独标注。",
+    "Speed and ingress protection refer to the hands. Actuation is specified for the robot as a whole."
+  ],
+  "details": [
+    [
+      "所属平台",
+      "Platform",
+      "NEO 家用机器人",
+      "NEO home robot"
+    ],
+    [
+      "双手自由度",
+      "Both hands",
+      "22 × 2"
+    ],
+    [
+      "整机驱动方式",
+      "Robot actuation",
+      "低惯量腱驱",
+      "Low-inertia tendon drives"
+    ]
+  ]
 }
