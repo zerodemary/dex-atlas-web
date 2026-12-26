@@ -1,5 +1,5 @@
 // Shared camera axes and forward kinematics with the software fallback.
-// One lazily loaded WebGL context for all four hands, no idle render loop.
+// One lazily loaded WebGL context for all hands, no idle render loop.
 async function createRenderer(){
  const target=document.createElement('canvas');
  const context=target.getContext('webgl2',{alpha:true,antialias:true});
@@ -32,7 +32,7 @@ async function createRenderer(){
     g.setAttribute('position',new T.BufferAttribute(pos,3));
     g.setAttribute('normal',new T.BufferAttribute(n,3));
     g.setIndex(new T.BufferAttribute(idx,1));
-    const mat=/sensor_frame|pads|elastomer/.test(filename)?pad:
+    const mat=/distal_pst|sensor_frame|pads|elastomer/.test(filename)?pad:
      /cylinder|VL|mount/.test(filename)||m.brand==='wuji'?dark:silver;
     const mesh=new T.Mesh(g,mat);
     mesh.matrixAutoUpdate=false;
@@ -46,6 +46,8 @@ async function createRenderer(){
   if(context.isContextLost())return false;
   if(selectedModel!==m)assemble(m);
   const poses=fk(m,q);
+  camera.zoom=m.brand==='shadow'?.85:1;
+  camera.updateProjectionMatrix();
   const view=viewTransform(m,yaw,pitch);
   for(const part of parts){
    const matrix=mult(view,mult(poses[part.i],part.origin));

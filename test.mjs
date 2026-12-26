@@ -5,7 +5,7 @@ import {GEOMETRY,active,paint,surface} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
 const photos=process.argv.includes('--photos');
-assert.equal(files.length,photos?12:10);
+assert.equal(files.length,photos?14:12);
 for(const ext of ['css','js']){
  const f=files.find(x=>x.startsWith('atlas-')&&x.endsWith('.'+ext));
  assert(f&&page.includes(f));
@@ -13,6 +13,14 @@ for(const ext of ['css','js']){
 }
 const licenses=read('dist/NOTICE.txt','utf8');
 const bundle=read('dist/'+files.find(f=>/^atlas-.*[.]js$/.test(f)),'utf8');
+assert(page.includes('Dex Atlas')&&!/Deft Atlas/i.test(page+bundle));
+assert(!bundle.includes('原图'));
+for(const [id,dof,measure] of [['flex2',19,'active'],['optimus',11,'total'],['neo',22,'total'],['shadow',20,'active'],['mimic',15,'active']]){
+ const p=JSON.parse(read('src/'+id+'.json'));
+ assert.equal(p.measure,measure);
+ assert.equal(p.dof,dof);
+ assert(bundle.includes(p.model)&&p.sources.every(url=>bundle.includes(url)));
+}
 new Script(bundle,{filename:'atlas.js'});
 for(const [id,ext] of [['wuji','webp'],['sharpa','png']]){
  const file=files.find(f=>f.startsWith(id+'-')&&f.endsWith('.'+ext));
@@ -26,19 +34,19 @@ for(const name of ['three.core.min.js','three.module.min.js']){
  assert.deepEqual(read('dist/'+name),read('node_modules/three/build/'+name));
 }
 assert(licenses.includes('Three.js')&&licenses.includes('meshoptimizer'));
-for(const id of ['wuji','sharpa'])for(const side of ['left','right']){
+for(const id of ['wuji','sharpa','shadow'])for(const side of ['left','right']){
  const file=files.find(x=>x.startsWith(id+'-'+side+'-'));
  const {model,geometry}=JSON.parse(read('dist/'+file));
  const product=JSON.parse(read('src/'+id+'.json'));
  assert.equal(model.brand,id);
  assert.equal(model.side,side);
- assert(model.url.includes(id==="wuji"?"/hand2/hand2_3/body/":"/d01-s-w02/"));
- assert.equal(active(model).length,id==="wuji"?20:21);
- assert.equal(model.links[0].name,id==="wuji"?side[0]+"_mount":side+"_hand_C_MC");
+ assert(model.url.includes(id==="shadow"?"/shadow_hand/":id==="wuji"?"/hand2/hand2_3/body/":"/d01-s-w02/"));
+ assert.equal(active(model).length,id==="shadow"?24:id==="wuji"?20:21);
+ assert.equal(model.links[0].name,id==="shadow"?"wrist_origin":id==="wuji"?side[0]+"_mount":side+"_hand_C_MC");
  assert(licenses.includes(model.url));
- assert.equal(model.links.length,id==='wuji'?33:32);
- assert.equal(model.meshCount,id==='wuji'?27:37);
- assert.equal(active(model).length,product.dof);
+ assert.equal(model.links.length,id==='shadow'?25:id==='wuji'?33:32);
+ assert.equal(model.meshCount,id==='shadow'?10:id==='wuji'?27:37);
+ assert.equal(active(model).length,product.total??product.dof);
  for(const link of model.links)for(const [key] of link.visual)assert(geometry[key]);
  Object.assign(GEOMETRY,geometry);
  const q=active(model).map(j=>Math.max(0,j.lower));

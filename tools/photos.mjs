@@ -24,7 +24,7 @@ export function publishPhoto(p){
   for(const url of ['https://zerodemary.github.io/dex-atlas-web/'+file,p.photoUrl]){
    try{
     const bytes=execFileSync('curl',['-fsSL','--proto','=https','--max-time','25','--retry','2',
-     '-A','Deft Atlas (https://zerodemary.github.io/dex-atlas-web/)',url],{maxBuffer:2**20,stdio:['ignore','pipe','pipe']});
+     '-A','Dex Atlas (https://zerodemary.github.io/dex-atlas-web/)',url],{maxBuffer:2**20,stdio:['ignore','pipe','pipe']});
     data=verify(bytes);
     break;
    }catch(err){

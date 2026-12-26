@@ -1,0 +1,18 @@
+{
+  "commit": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+  "files": {
+    "LICENSE": "34e408254ab138d12c7b224dc263df8792225304",
+    "assets/f_distal_pst.obj": "ab556802561e2d09b91c8a48e4f2edc2300b762e",
+    "assets/f_knuckle.obj": "70d01bd89ec3cb4d0ad0045db3a4a05b7bcd52dc",
+    "assets/f_middle.obj": "2d9332e2a75bfb22c0faf4157c8ba3e891ea31e5",
+    "assets/f_proximal.obj": "98a4dbaab0b4c5e69f57b63780bad35c681ffa15",
+    "assets/lf_metacarpal.obj": "a34f617285afa466b01dfa6a28a5f4b4685d4587",
+    "assets/palm.obj": "1237d1c4cf28f04e699a0a433ae4f20865cc291d",
+    "assets/th_distal_pst.obj": "3611a875048605f2528ddafc3f84b1302e10cda9",
+    "assets/th_middle.obj": "39305053aac9512f87ef3f718907fbe3104bccf6",
+    "assets/th_proximal.obj": "9002b2468aa45865f077aca56b0e98eab5477dff",
+    "assets/wrist.obj": "5d510cdf5ab17bdc271fbff06a6e88cd8d09841f",
+    "left_hand.xml": "4f31659e37beaf40dae179b8ace677b1012faaae",
+    "right_hand.xml": "bc8c7e1013dea8e257b2ba18a6cd6387cdf312b3"
+  }
+}

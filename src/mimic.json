@@ -1,0 +1,7 @@
+{
+ "id":"mimic","name":"mimic hand M1","model":"mimic hand M1","maker":"Mimic Robotics",
+ "edition":["M1","M1"],"dof":15,"measure":"active","total":21,
+ "feature":["滑轮引导双向腱驱，15 个主动自由度与 6 个耦合自由度。","Pulley-guided tendon drive with 15 actuated and 6 coupled degrees of freedom."],
+ "specs":{"sustained":["25 N（手指伸直）","25 N (extended)"],"backlash":"< 0.3°","sensing":["法向力、切向力和多点接触位置","Normal and tangential force, multiple contact locations"]},
+ "sources":["https://www.mimicrobotics.com/en/blog/solving-dexterity-a-full-stack-approach"]
+}

@@ -58,22 +58,22 @@ function surface(w,h){
 // Center the neutral pose of each hand. Rotate about that same point in both renderers.
 function viewTransform(m,yaw,pitch){
  const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
- const z=m.brand==='wuji'?.101:.089;
- const offset=(m.side==='right'?1:-1)*.03;
+ const z=m.brand==='shadow'?.104:m.brand==='wuji'?.101:.089;
+ const offset=(m.side==='right'?1:-1)*(m.brand==='shadow'?.017:.03);
  return [-sa,ca,0,-ca*offset,-st*ca,-st*sa,ct,-ct*z+st*sa*offset,ct*ca,ct*sa,st,-st*z-ct*sa*offset];
 }
 function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
  const {w,h,rgba,zBuffer:depth,labels}=target;
  depth.fill(-Infinity);labels.fill(0);rgba.fill(0);
  const poses=fk(m,q);
- const height=m.brand==='wuji'?.214:.187;
+ const height=m.brand==='shadow'?.238:m.brand==='wuji'?.214:.187;
  const camera=viewTransform(m,yaw,pitch);
  for(let i=4;i<8;i++)camera[i]*=-1;
  const scale=Math.min(h*.855/height,w/.222)*mag;
  for(let li=0;li<m.links.length;li++){
   const obj=m.links[li],hi=selected===li;
   for(const [key,origin,sign,file] of obj.visual){
-   const pad=/elastomer|sensor_frame|pads/.test(file);
+   const pad=/distal_pst|elastomer|sensor_frame|pads/.test(file);
    const dark=m.brand==='wuji'||/VL|mount|cylinder/.test(file);
    const color=hi?[255,119,49]:pad?[62,68,75]:dark?[104,111,121]:[216,223,230];
    const {idx,pos,f,n,p,light}=unpack(key),A=mult(mult(camera,poses[li]),frame(origin));

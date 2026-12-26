@@ -1,0 +1,8 @@
+{
+ "id":"shadow","name":"Shadow Hand","model":"Shadow Dexterous Hand","maker":"Shadow Robot",
+ "edition":["E 系列","E series"],"variant":["E3M5 · 含手腕，不含前臂","E3M5 · Includes wrist, excludes forearm"],
+ "dof":20,"measure":"active","total":24,
+ "feature":["五指腱驱手，20 个主动自由度与 4 个欠驱动运动，含腕部。","20 driven and 4 underactuated motions, wrist included."],
+ "specs":{"mass":["4.3 kg（整套）","4.3 kg (assembly)"],"interface":"EtherCAT","host":"1 kHz"},
+ "sources":["https://shadowrobot.com/dexterous-hand-series/","https://github.com/google-deepmind/mujoco_menagerie/tree/0b8773ab17a2472e819ac366cd9f73d4df352435/shadow_hand"]
+}

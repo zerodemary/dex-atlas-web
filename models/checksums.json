@@ -7,5 +7,9 @@
   "sharpa-right.json": "b4177cf5a9e7c130cc449b19950464b38ccfecc29b5514294d46575de0b5c209",
   "wuji-left.json": "ae51a6480193ddb1884b44020a0c0f82ac25f4f291279e4c1c0f895160addf15",
   "wuji-license.txt": "38b27e3155e0c1c8d6f3e909e7a00359a302085dfd9ae963b52a91cbbe25afa3",
-  "wuji-right.json": "5c888bc6345f64855a0a4bac0b7339ae248d393c2a3ac4b7688e2dfd749c354d"
+  "wuji-right.json": "5c888bc6345f64855a0a4bac0b7339ae248d393c2a3ac4b7688e2dfd749c354d",
+  "shadow-license.txt": "d42cae9a0f292b7a713597ba26e1e1e23d50df906c488f0d36fd3538af200bc1",
+  "shadow-left.json": "8470fa0aa8b2d3a919d8b7d674ee64852d2397210dff5059bc3a9d3a688df49f",
+  "shadow-right.json": "cb45b8f0e8aa520a84ecd9b94175f23f4c56e3efaaf3b8102d12c42ea8adf5f2",
+  "shadow-manifest.json": "fd17b4a166dad1aedbd184e0b7af6fc26c81ed1faffbf9035191a26ef1852d71"
 }

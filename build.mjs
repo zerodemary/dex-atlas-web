@@ -10,9 +10,11 @@ const verified=name=>{
  assert.equal(hash(b),approved[name],name);
  return b;
 };
-const products=['wuji','sharpa'].map(id=>{
+verified('shadow-manifest.json');
+const products=['wuji','sharpa','flex2','optimus','neo','shadow','mimic'].map(id=>{
  const p=JSON.parse(read('src/'+id+'.json'));
- assert(p.id===id&&p.measure==='active'&&p.sources[0].startsWith('https://'));
+ assert(p.id===id&&['active','total'].includes(p.measure)&&p.sources.every(url=>url.startsWith('https://'))&&p.dof>0);
+ if(!['wuji','sharpa','shadow'].includes(id))return p;
  p.assets={};
  for(const side of ['left','right']){
   const bytes=verified(id+'-'+side+'.json');
@@ -23,23 +25,25 @@ const products=['wuji','sharpa'].map(id=>{
  }
  return p;
 });
-const credits=['wuji-license.txt','sharpa-license.txt','sharpa-notice.txt','Apache-2.0.txt'];
-const notices='Model sources and modifications\n'+products.map(p=>p.model+'\n'+Object.values(p.assets).map(a=>a.url).join('\n')).join('\n')+
- '\nURDF fields extracted for forward kinematics. STL geometry simplified using meshoptimizer, vertices indexed and quantized to 0.01 mm. Viewer colors and highlighting added.\n'+
+const interactive=products.filter(p=>p.assets);
+const covers=products.filter(p=>p.photoUrl);
+const credits=['shadow-license.txt','wuji-license.txt','sharpa-license.txt','sharpa-notice.txt','Apache-2.0.txt'];
+const notices='Model sources and modifications\n'+interactive.map(p=>p.model+'\n'+Object.values(p.assets).map(a=>a.url).join('\n')).join('\n')+
+ '\nShadow Robot E3M5 via Google DeepMind MuJoCo Menagerie (Apache 2.0). MJCF wrist and hand extracted, OBJ meshes rescaled and quantized, forearm omitted.\nWUJI and Sharpa URDF fields extracted for forward kinematics. STL geometry simplified using meshoptimizer, vertices indexed and quantized to 0.01 mm. Viewer colors and highlighting added.\n'+
  credits.map(name=>'\n'+name+'\n'+verified(name)).join('\n');
 rmSync('dist',{force:true,recursive:true});
 mkdirSync('dist');
 let images='';
 if(process.argv.includes('--photos')){
- for(const product of products)publishPhoto(product);
+ for(const product of covers)publishPhoto(product);
  images='\nOfficial images displayed with permission. Rights remain with the respective manufacturers. The software and model licenses do not cover these images.\n'+
-  products.map(p=>p.model+' · '+p.photo+'\n'+p.photoUrl).join('\n')+'\n';
+  covers.map(p=>p.model+' · '+p.photo+'\n'+p.photoUrl).join('\n')+'\n';
 }
 write('dist/NOTICE.txt',notices+images+'\nThree.js\n'+read('node_modules/three/LICENSE')+'\nmeshoptimizer\n'+read('node_modules/meshoptimizer/LICENSE.md'));
 for(const name of ['three.core.min.js','three.module.min.js']){
  write('dist/'+name,read('node_modules/three/build/'+name));
 }
-for(const p of products)for(const side of ['left','right'])write('dist/'+p.assets[side].file,verified(p.id+'-'+side+'.json'));
+for(const p of interactive)for(const side of ['left','right'])write('dist/'+p.assets[side].file,verified(p.id+'-'+side+'.json'));
 const js=read('src/viewer.js','utf8').replace('export const','const').replace(/export \{.*\};/,'')+
  '\nconst products='+JSON.stringify(products)+';\n'+read('src/gpu.js','utf8')+'\n'+read('src/deck.js','utf8')+'\n'+read('src/app.js','utf8');
 const css=read('src/style.css');

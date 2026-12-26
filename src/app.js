@@ -9,7 +9,9 @@ function node(tag,text){
 // Shared labels keep profile and comparison measurements aligned.
 function specLabels(){
  return {
-  dimensions:t('整手尺寸','Dimensions'),mass:t('厂商标重','Listed mass'),
+  linearSpeed:t('手部速度','Hand speed'),opening:t('单次张开','Opening time'),
+  sustained:t('指尖稳态力','Steady fingertip force'),host:t('主机控制频率','Host control rate'),
+  sensing:t('触觉','Touch'),dimensions:t('尺寸','Dimensions'),mass:t('厂商标重','Listed mass'),
   speed:t('整手开合','Open / close'),diameterMin:t('最小抓握直径','Min. grasp diameter'),
   force:t('指尖峰值力','Peak fingertip force'),control:t('控制频率 × 轴数','Control rate × axes'),
   mode:t('控制模式','Control mode'),interface:t('通信接口','Interface'),
@@ -60,7 +62,7 @@ function visual(p,top){
  const toggle=node('button','');
  toggle.className='toggle';
  const update=()=>{
-  toggle.replaceChildren(icon('rotate'),rotating?t('看原图','Photo'):t('旋转','Rotate'));
+  toggle.replaceChildren(icon('rotate'),rotating?t('复位','Reset'):t('旋转','Rotate'));
   toggle.setAttribute('aria-label',p.model+' '+toggle.textContent);
   area.setAttribute('aria-busy',String(loading));
  };
@@ -118,7 +120,7 @@ function visual(p,top){
   photo.src=p.photo;
   // Touch browsers may suppress the click following a drag. Use pointerup
   // for touch and ignore the matching synthesized click, keeping keyboard input.
-  const switchView=()=>rotating?showPhoto():rotate();
+  const switchView=()=>{if(rotating){rotation=p.id==='wuji'?-.33:.32;showPhoto()}else rotate()};
   let lastTouch=-Infinity;
   toggle.onpointerup=e=>{
    if(e.isPrimary&&e.pointerType==='touch'&&toggle.contains(document.elementFromPoint(e.clientX,e.clientY))){
@@ -157,9 +159,9 @@ function catalog(){
  $('note').textContent=t('数据来自厂商，指尖输出力与触觉感知范围是不同指标。横线表示没有同口径数据。本站未进行实机或仿真测试。','Manufacturer figures. Force output and tactile sensing range are distinct. Dashes mean comparable data is unavailable. No independent physical or simulation tests.');
  cards.replaceChildren();
  $('compare').textContent=t('规格对比 ↓','Specs ↓');
- $('picker').replaceChildren();
+ layoutControls();
  products.forEach(productCard);
- choose(focusId);
+ setLayout(stacked);
  const table=node('table','');
  const head=table.createTHead().insertRow();
  head.append(node('th',t('型号','Model')),...products.map(p=>{
@@ -176,14 +178,21 @@ function catalog(){
    td.append(value);
   }
  }
+ row(t('厂商','Maker'),products.map(p=>p.maker??(p.id==='wuji'?'WUJI':'Sharpa')));
+ row(t('主动自由度','Active DoF'),products.map(p=>p.measure==='active'?String(p.dof):'—'));
+ row(t('总自由度','Total DoF'),products.map(p=>String(p.total??(p.measure==='total'?p.dof:'—'))));
  row(t('设计','Design'),products.map(p=>t(...p.feature)));
  for(const [key,label] of Object.entries(specLabels())){
   row(label,products.map(p=>specValue(p,key)));
  }
  row(t('资料','Sources'),products.map(p=>{
-  const link=node('a',t('厂商官网','Product page'));
-  link.href=p.sources[0];link.target='_blank';link.rel='noopener noreferrer';
-  return link;
+  const references=block('references');
+  p.sources.forEach((url,i)=>{
+   const link=node('a',i?t('补充资料 ↗','Reference ↗'):t('厂商官网 ↗','Website ↗'));
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+   references.append(link);
+  });
+  return references;
  }));
  $('table').replaceChildren(table);
 }
@@ -212,7 +221,7 @@ function draw(fast=false){
 function selectJoint(){
  const i=joint.selectedIndex,j=joints[i];
  angle.min=j.lower;angle.max=j.upper;angle.value=pose[i];
- $('limits').textContent=t('URDF 限位','URDF limits')+' · '+format(j.lower)+' … '+format(j.upper);
+ $('limits').textContent=t('关节限位','Joint limits')+' · '+format(j.lower)+' … '+format(j.upper);
  draw();
 }
 function reset(){
@@ -237,16 +246,16 @@ function labels(){
  for(const s of ['left','right'])$(s).setAttribute('aria-pressed',s===side);
  const asset=current.assets[side];
  $('urdf').href=asset.url;
- $('urdf').textContent=t('官方 URDF','Official URDF')+' · '+asset.url.split('/blob/')[1].slice(0,8);
+ $('urdf').textContent=(current.id==='shadow'?'Menagerie MJCF':t('官方 URDF','Official URDF'))+' · '+asset.url.split('/blob/')[1].slice(0,8);
  if(!model)return;
  const mass=+(model.links.reduce((sum,l)=>sum+l.mass,0)*1000).toFixed(3);
- $('stats').textContent=t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
+ $('stats').textContent=current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
  selectJoint();
 }
 async function showRoute(){
  const v=++version;
  const [id,hand]=location.hash.slice(1).split('/');
- current=products.find(p=>p.id===id);
+ current=products.find(p=>p.id===id&&p.assets);
  side=hand==='left'?'left':'right';
  cancelAnimationFrame(pending);
  model=null;
@@ -304,7 +313,11 @@ $('reset').onpointerup=e=>{
 };
 $('left').onclick=()=>go(current.id,'left');
 $('right').onclick=()=>go(current.id,'right');
-$('close').onclick=()=>{location.hash='';window.scrollTo(0,0)};
+$('close').onclick=()=>{
+ const target=$(current.id);
+ location.hash='';
+ target.scrollIntoView({block:'center'});
+};
 $('lang').onclick=()=>{
  en=!en;catalog();
  if(current){
