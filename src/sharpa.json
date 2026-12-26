@@ -1,0 +1,40 @@
+{
+  "id": "sharpa",
+  "name": "Sharpa Wave",
+  "model": "Sharpa Wave W01",
+  "edition": [
+    "W01",
+    "W01"
+  ],
+  "specs": {
+    "dimensions": "208 × 90 × 50 mm",
+    "mass": [
+      "1.3 kg（称重条件未注明）",
+      "1.3 kg (weighing conditions unspecified)"
+    ],
+    "force": [
+      "20 N（测试条件未注明）",
+      "20 N (test conditions unspecified)"
+    ],
+    "repeatability": [
+      "±1 mm（指尖）",
+      "±1 mm (fingertip)"
+    ],
+    "interface": "1000BASE-T · 500 Hz",
+    "grip": "150 N",
+    "diameterMin": "10 mm",
+    "tactile": "240 × 240 · 180 fps"
+  },
+  "maker": "Sharpa",
+  "shape": 5,
+  "drive": "unknown",
+  "dof": 22,
+  "measure": "active",
+  "feature": [
+    "配备 22 个专用驱动模块和指尖触觉传感器。",
+    "22 proprietary actuator modules with fingertip tactile sensing."
+  ],
+  "sources": [
+    "https://www.sharpa.com/zh/pages/w01"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "wuji",
+  "name": "WUJI Hand",
+  "model": "WUJI Hand Gen 1",
+  "edition": [
+    "第一代",
+    "Gen 1"
+  ],
+  "specs": {
+    "dimensions": "201 × 75 × 50 mm",
+    "mass": [
+      "580 ± 10 g（不含线缆、软体与手套）",
+      "580 ± 10 g (without cables, soft parts or glove)"
+    ],
+    "force": [
+      "15 N（标准实验件，稳定按压）",
+      "15 N (steady press on standard test piece)"
+    ],
+    "repeatability": [
+      "±1 mm",
+      "±1 mm"
+    ],
+    "interface": "USB 2.0",
+    "static": [
+      "10 kg（整手抓握）",
+      "10 kg (whole-hand grasp)"
+    ],
+    "vertical": [
+      "5 kg（整手竖抓）",
+      "5 kg (vertical grasp)"
+    ],
+    "diameterMax": "100 mm"
+  },
+  "maker": "舞肌科技 Wuji",
+  "shape": 5,
+  "drive": "direct",
+  "dof": 20,
+  "measure": "active",
+  "feature": [
+    "每指 4 个主动自由度，采用自锁旋转直驱关节。",
+    "Four active degrees of freedom per finger with self-locking rotary joints."
+  ],
+  "sources": [
+    "https://wuji.tech/zh/hand"
+  ]
+}
