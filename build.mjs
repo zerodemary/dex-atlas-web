@@ -1,3 +1,4 @@
+import {publishPhoto} from './tools/photos.mjs';
 
 import {readFileSync as read,writeFileSync as write,mkdirSync,rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -28,7 +29,13 @@ const notices='Model sources and modifications\n'+products.map(p=>p.model+'\n'+O
  credits.map(name=>'\n'+name+'\n'+verified(name)).join('\n');
 rmSync('dist',{force:true,recursive:true});
 mkdirSync('dist');
-write('dist/NOTICE.txt',notices+'\nThree.js\n'+read('node_modules/three/LICENSE')+'\nmeshoptimizer\n'+read('node_modules/meshoptimizer/LICENSE.md'));
+let images='';
+if(process.argv.includes('--photos')){
+ for(const product of products)publishPhoto(product);
+ images='\nOfficial images displayed with permission. Rights remain with the respective manufacturers. The software and model licenses do not cover these images.\n'+
+  products.map(p=>p.model+' · '+p.photo+'\n'+p.photoUrl).join('\n')+'\n';
+}
+write('dist/NOTICE.txt',notices+images+'\nThree.js\n'+read('node_modules/three/LICENSE')+'\nmeshoptimizer\n'+read('node_modules/meshoptimizer/LICENSE.md'));
 for(const name of ['three.core.min.js','three.module.min.js']){
  write('dist/'+name,read('node_modules/three/build/'+name));
 }

@@ -48,44 +48,111 @@ async function assetData(p,side){
  }
  return cache.get(file);
 }
-function visual(p){
+function visual(p,top){
  const area=node('div','');
  area.className='visual';
  const preview=node('canvas','');
  preview.width=440;preview.height=400;
  preview.setAttribute('role','img');
- preview.setAttribute('aria-label',p.name+t(' · 右手模型',' · Right-hand model'));
- area.append(preview);
- const observer=new IntersectionObserver(entries=>{
-  if(!entries.some(e=>e.isIntersecting))return;
-  observer.disconnect();
-  assetData(p,'right').then(({model:m})=>{
-   const q=active(m).map(j=>Math.max(j.lower,Math.min(0,j.upper)));
-   const buf=surface(preview.width,preview.height);
-   const c=preview.getContext('2d');
-   let rotation=p.id==='wuji'?-.33:.32,drag,raf;
-   const render=()=>{
-    paint(buf,m,q,rotation,.08,1);
-    c.putImageData(new ImageData(buf.rgba,buf.w,buf.h),0,0);
-   };
-   render();
-   preview.onpointerdown=e=>{preview.setPointerCapture(e.pointerId);drag=[e.clientX,rotation]};
-   preview.onpointermove=e=>{
-    if(!drag)return;
-    rotation=drag[1]+(e.clientX-drag[0])*.018;
-    cancelAnimationFrame(raf);raf=requestAnimationFrame(render);
-   };
-   preview.onlostpointercapture=()=>{drag=null};
-  }).catch(()=>area.textContent=t('模型未加载','Model unavailable'));
- });
- observer.observe(area);
+ preview.setAttribute('aria-label',p.model+t(' · 右手模型',' · Right-hand model'));
+ let rotation=p.id==='wuji'?-.33:.32,drag,raf,render;
+ let rotating=false,loading=false,photo;
+ const toggle=node('button','');
+ toggle.className='toggle';
+ const update=()=>{
+  toggle.textContent=rotating?t('看原图','Photo'):t('↻ 旋转','↻ Rotate');
+  toggle.setAttribute('aria-label',p.model+' '+toggle.textContent);
+  area.setAttribute('aria-busy',String(loading));
+ };
+ function showPhoto(){
+  rotating=false;
+  area.replaceChildren(photo);
+  update();
+ }
+ async function rotate(){
+  rotating=true;
+  update();
+  if(loading)return;
+  if(!render){
+   loading=true;
+   update();
+   try{
+    const {model:m}=await assetData(p,'right');
+    const q=active(m).map(j=>Math.max(j.lower,Math.min(0,j.upper)));
+    const buf=surface(preview.width,preview.height);
+    const c=preview.getContext('2d');
+    render=()=>{
+     paint(buf,m,q,rotation,.08,1);
+     c.putImageData(new ImageData(buf.rgba,buf.w,buf.h),0,0);
+    };
+   }catch{
+    if(photo)showPhoto();
+    else area.textContent=t('模型未加载','Model unavailable');
+    return;
+   }finally{
+    loading=false;
+    update();
+   }
+  }
+  if(!rotating)return;
+  render();
+  area.replaceChildren(preview);
+ }
+ function modelOnly(){
+  photo=null;
+  toggle.remove();
+  top.append(node('span',t('拖动旋转','Rotate')));
+  area.replaceChildren();
+  const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(e=>e.isIntersecting))return;
+   observer.disconnect();
+   rotate();
+  });
+  observer.observe(area);
+ }
+ if(p.photo){
+  photo=node('img','');
+  photo.alt=p.model+t(' · 官方产品图',' · Official product image');
+  photo.draggable=false;
+  photo.onerror=modelOnly;
+  photo.src=p.photo;
+  // Touch browsers may suppress the click following a drag. Use pointerup
+  // for touch and ignore the matching synthesized click, keeping keyboard input.
+  const switchView=()=>rotating?showPhoto():rotate();
+  let lastTouch=-Infinity;
+  toggle.onpointerup=e=>{
+   if(e.isPrimary&&e.pointerType==='touch'&&document.elementFromPoint(e.clientX,e.clientY)===toggle){
+    lastTouch=e.timeStamp;
+    switchView();
+   }
+  };
+  toggle.onclick=e=>{
+   if(e.detail===0||e.timeStamp-lastTouch>500)switchView();
+  };
+  top.append(toggle);
+  showPhoto();
+ }else modelOnly();
+ area.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  area.setPointerCapture(e.pointerId);
+  drag=[e.clientX,e.clientY,rotation,e.pointerId];
+ };
+ area.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag[3])return;
+  const dx=e.clientX-drag[0];
+  if(!rotating&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-drag[1])))return;
+  rotation=drag[2]+dx*.018;
+  if(!rotating)rotate();
+  else if(render){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+ };
+ area.onlostpointercapture=()=>{drag=null};
  return area;
 }
 function catalog(){
  document.documentElement.lang=en?'en':'zh-CN';
  $('lang').textContent=t('EN','中文');
  $('heading').textContent=t('五指灵巧手','Five-finger hands');
- $('license').textContent=t('模型许可与署名','Model licenses & credits');
+ $('license').textContent=t('许可与署名','Licenses & credits');
  $('specTitle').textContent=t('厂商规格对比','Manufacturer specifications');
  $('note').textContent=t('数据来自厂商，指尖输出力与触觉感知范围是不同指标。横线表示没有同口径数据。本站未进行实机或仿真测试。','Manufacturer figures. Force output and tactile sensing range are distinct. Dashes mean comparable data is unavailable. No independent physical or simulation tests.');
  cards.replaceChildren();
@@ -98,10 +165,10 @@ function catalog(){
   action.onclick=()=>go(p.id,'right');
   const top=node('div','');
   top.className='line';
-  top.append(node('small',t(...p.edition)),node('span',t('拖动旋转','Rotate')));
-  card.append(top,visual(p),node('h2',p.name),node('span',p.dof+t(' 主动自由度',' active DoF')),action);
+  top.append(node('small',t(...p.edition)));
+  card.append(top,visual(p,top),node('h2',p.name),node('span',p.dof+t(' 主动自由度',' active DoF')),action);
   const link=node('a',t('官方产品图','Official image'));
-  link.href=p.photoUrl;link.target='_blank';link.rel='noopener noreferrer';
+  link.href=p.photo||p.photoUrl;link.target='_blank';link.rel='noopener noreferrer';
   card.append(link);
   cards.append(card);
  }

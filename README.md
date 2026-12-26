@@ -13,7 +13,7 @@ npm test
 python3 -m http.server 3000 --directory dist
 ```
 
-使用 HTTP 访问，浏览器需支持 JavaScript 模块和 Canvas。产品卡可见时加载对应的右手模型，左右手模型各自独立缓存。打开查看器时，支持 WebGL 2 的设备按需加载同站托管的 Three.js。无 WebGL 2 时改用 Canvas 软件渲染。两种模式共享相机变换和正向运动学，静止时不持续重绘。
+使用 HTTP 访问，浏览器需支持 JavaScript 模块和 Canvas。本站默认展示二代官网原图，点击旋转按钮或横向拖动封面时加载右手模型，左右手模型各自独立缓存。打开查看器时，支持 WebGL 2 的设备按需加载同站托管的 Three.js。无 WebGL 2 时改用 Canvas 软件渲染。两种模式共享相机变换和正向运动学，静止时不持续重绘。
 
 构建会重建 dist，仅将明确列出的站点文件写入发布目录。GitHub Pages 使用 GitHub Actions 作为发布源。PR 只做检查，main 分支通过检查后发布。也可将同一 dist 目录放在其他静态服务器的子路径下。
 
@@ -24,6 +24,6 @@ python3 -m http.server 3000 --directory dist
 - [WUJI Hand 2.3](https://github.com/wuji-technology/wuji-description/tree/21af8a041ede95e8e8c9993db85a2dd7c4646e72/hand2/hand2_3/body) 适用 [MIT](models/wuji-license.txt)。采用含安装座的裸手模型，每侧 20 个主动关节。产品页数据对应 Hand 2，模型修订号仅标识几何和运动学的来源。
 - [Sharpa Wave W02](https://github.com/sharpa-robotics/sharpa-urdf-usd-xml/tree/8007f8aba499373bf6cae0e5c2d8fd10148cae36/d01/ha2.0/d01-s-w02) 附 [原许可](models/sharpa-license.txt)、[NOTICE](models/sharpa-notice.txt) 和 [Apache 2.0](models/Apache-2.0.txt)。从 D01S 整机描述的左右 hand_C_MC 节点开始提取手部，每侧 21 个主动关节，不包括机械臂和腕关节。
 
-视觉网格按 0.01 mm 量化、合并重合顶点并使用 meshoptimizer 简化。查看器使用自定义配色。产品图链接指向厂商官网，公开仓库和发布包不含厂商产品照片。第三方许可仅适用于对应材料。构建产物 NOTICE.txt 含模型和第三方依赖的许可信息。
+视觉网格按 0.01 mm 量化、合并重合顶点并使用 meshoptimizer 简化。查看器使用自定义配色。本站获准展示两家厂商的二代产品图。照片版权归各厂商所有，不在代码和模型许可范围内。源码不含照片，默认构建及其他仓库的部署以可旋转模型为封面。本站 main 的发布流程使用 `node build.mjs --photos && node test.mjs --photos`，优先复用已发布的原图，必要时从官网获取，校验 SHA-256 后才写入发布包。第三方许可仅适用于对应材料。构建产物 NOTICE.txt 含模型和第三方依赖的许可信息。
 
 models/manifest.json 记录上游提交、普通文件的 Git blob ID 和 LFS 网格的 SHA-256 及长度。仓库内含已转换的四份模型，安装依赖后常规构建不访问外网。如需重建模型，运行 `node tools/prepare.mjs` 下载并检查固定版本。该解析器仅适用于上述三份 URDF。更新模型时重新审查来源、许可、单位和变换，然后核对 models/checksums.json。

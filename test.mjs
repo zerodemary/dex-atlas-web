@@ -3,13 +3,23 @@ import assert from 'node:assert/strict';
 import {GEOMETRY,active,paint,surface} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
-assert.equal(files.length,10);
+const photos=process.argv.includes('--photos');
+assert.equal(files.length,photos?12:10);
 for(const ext of ['css','js']){
  const f=files.find(x=>x.startsWith('atlas-')&&x.endsWith('.'+ext));
  assert(f&&page.includes(f));
  assert(!read('dist/'+f,'utf8').includes('data:image'));
 }
 const licenses=read('dist/NOTICE.txt','utf8');
+const bundle=read('dist/'+files.find(f=>/^atlas-.*[.]js$/.test(f)),'utf8');
+for(const [id,ext] of [['wuji','webp'],['sharpa','png']]){
+ const file=files.find(f=>f.startsWith(id+'-')&&f.endsWith('.'+ext));
+ assert.equal(Boolean(file),photos);
+ if(photos){
+  assert(licenses.includes(file)&&bundle.includes(file));
+  assert(licenses.includes(JSON.parse(read('src/'+id+'.json')).photoUrl));
+ }
+}
 for(const name of ['three.core.min.js','three.module.min.js']){
  assert.deepEqual(read('dist/'+name),read('node_modules/three/build/'+name));
 }

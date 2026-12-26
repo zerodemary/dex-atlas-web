@@ -18,6 +18,9 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node build.mjs && node test.mjs
+      - name: Build with approved product photos for this site
+        if: github.repository == 'zerodemary/dex-atlas-web' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node build.mjs --photos && node test.mjs --photos
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
