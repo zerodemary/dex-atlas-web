@@ -5,7 +5,7 @@ import {GEOMETRY,active,paint,surface,fk} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
 const photos=process.argv.includes('--photos');
-assert.equal(files.length,photos?16:14);
+assert.equal(files.length,photos?18:14);
 for(const ext of ['css','js']){
  const f=files.find(x=>x.startsWith('atlas-')&&x.endsWith('.'+ext));
  assert(f&&page.includes(f));
@@ -30,7 +30,7 @@ for(const [id,dof,measure] of [['wuji',20,'active'],['sharpa',21,'active'],['fle
  assert(bundle.includes(p.model)&&p.sources.every(url=>bundle.includes(url)));
 }
 new Script(bundle,{filename:'atlas.js'});
-for(const [id,ext] of [['wuji','webp'],['sharpa','png']]){
+for(const [id,ext] of [['wuji','webp'],['sharpa','png'],['flex2','png'],['shadow','png']]){
  const file=files.find(f=>f.startsWith(id+'-')&&f.endsWith('.'+ext));
  assert.equal(Boolean(file),photos);
  if(photos){

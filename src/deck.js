@@ -167,10 +167,11 @@ function handImage(canvas,m,cover=false){
   context.putImageData(image,0,0);
  };
 }
-function frontImage(p){
+function frontImage(p,subtitle){
  if(!p.assets)return dial(p);
  const area=block('visual');
  function fallback(){
+  if(p.schematic)subtitle.firstChild.textContent=t('曦诺未来 · 关节示意','Xynova · Schematic');
   const canvas=node('canvas','');
   canvas.width=canvas.height=480;
   canvas.setAttribute('aria-label',p.model);
@@ -186,6 +187,8 @@ function frontImage(p){
  if(p.photo){
   const img=node('img','');
   img.alt=p.model+t(' · 官方产品图',' · Official product image');
+  img.decoding='async';
+  if(p.id==='flex2'||p.id==='shadow')img.loading='lazy';
   img.draggable=false;img.onerror=fallback;img.src=p.photo;
   area.append(img);
  }else fallback();
@@ -390,8 +393,9 @@ function productCard(p,index,showBack){
   meta.append(field);
  }
  const base=block('base');
- base.append(title,imprint(p.schematic&&!p.photo?t('曦诺未来 · 关节示意','Xynova · Schematic'):p.maker||'DEXTEROUS HAND',number),meta);
- front.append(serial(),frontImage(p),base);
+ const subtitle=imprint(p.maker||'DEXTEROUS HAND',number);
+ base.append(title,subtitle,meta);
+ front.append(serial(),frontImage(p,subtitle),base);
  back.inert=true;
  turn.append(front,back);
  paper.append(turn);
