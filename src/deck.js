@@ -27,8 +27,7 @@ function icon(name){
   flip:'M8 5H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h2M16 5h2a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-2M12 3v3m0 4v4m0 4v3',
   grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   stack:'m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5',
-  expand:'M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5',
-  rotate:'M19 6v5h-5 M19 11a7.5 7.5 0 1 0-2 6'
+  next:'M5 12h14m-6-6 6 6-6 6'
  };
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 24 24');
@@ -81,11 +80,11 @@ function blueViolet(c){
 function dofLabel(p){
  return p.measure==='active'?t('主动自由度','Active DoF'):t('单手自由度','DoF per hand');
 }
-function handImage(canvas,m,cover=false){
+function handImage(canvas,m){
  const q=active(m).map(j=>{
   const f=j.name.split('_').pop().replace('J','');
   const spread={FF4:-10,MF4:-3,RF4:-4,LF4:-12};
-  const pose=cover?({ ...spread,TH4:16,TH3:8,TH2:10,TH1:12,RF2:14,LF2:24,LF3:11 }[f]??0):0;
+  const pose={...spread,TH4:16,TH3:8,TH2:10,TH1:12,RF2:14,LF2:24,LF3:11}[f]??0;
   return Math.max(j.lower,Math.min(pose/RAD,j.upper));
  });
  const target=surface(canvas.width,canvas.height);
@@ -107,8 +106,8 @@ function frontImage(p){
   const observer=new IntersectionObserver(entries=>{
    if(!entries.some(entry=>entry.isIntersecting))return;
    observer.disconnect();
-   assetData(p,'right').then(({model})=>handImage(canvas,model,true)(p.id==='shadow'?-.32:.38,.08))
-    .catch(()=>area.textContent=t('模型未加载','Model unavailable'));
+   assetData(p,'right').then(({model})=>handImage(canvas,model)(p.id==='shadow'?-.32:.38,.08))
+    .catch(()=>area.replaceChildren());
   });
   observer.observe(area);
  }
@@ -122,54 +121,52 @@ function frontImage(p){
  }else fallback();
  return area;
 }
-function serial(){
- const head=block('serial');
- head.append(node('i',''));
- return head;
-}
-function imprint(label,number){
- const line=node('span',label);
- line.append(node('small','Nº '+number));
- return line;
-}
-function reverse(p,number){
- const back=block('face reverse'),base=block('base');
- if(!p.assets){
-  back.classList.add('blank');
-  base.append(node('h2',p.name),imprint(p.maker,number));
-  back.append(serial(),base);
-  return {back};
+// Keep the maker and model separate so each label reads once.
+const labelsById={
+ wuji:['WUJI','Hand 2'],
+ sharpa:['Sharpa','Wave W02'],
+ flex2:['Xynova','Flex 2'],
+ shadow:['Shadow Robot','Dexterous Hand'],
+ optimus:['Tesla','Optimus Gen\u00a02'],
+ neo:['1X','NEO'],
+ mimic:['mimic','Hand M1']
+};
+function highlights(p){
+ const rows=[[dofLabel(p),String(p.dof)]];
+ if(p.total)rows.push([t('总自由度','Total DoF'),String(p.total)]);
+ const add=(label,value)=>rows.push([label,value]);
+ if(p.specs.speed)add(t('开合频率','Cycle rate'),specValue(p,'speed').split(/[（(]/)[0].trim());
+ if(p.specs.force)add(t('指尖峰值力','Peak force'),p.specs.force);
+ if(p.specs.voltage)add(t('电压','Supply'),p.specs.voltage);
+ if(p.specs.mass&&!Array.isArray(p.specs.mass))add(t('重量','Mass'),p.specs.mass);
+ if(p.specs.host)add(t('主机频率','Host rate'),p.specs.host);
+ if(p.specs.interface&&!Array.isArray(p.specs.interface))add(t('通信','Interface'),p.specs.interface);
+ if(p.specs.backlash)add(t('关节回差','Backlash'),p.specs.backlash);
+ if(p.id==='neo'){
+  add(t('手部速度','Hand speed'),p.specs.linearSpeed);
+  add(t('手部防护','Protection'),'IP68');
  }
- const image=node('canvas','');
- image.width=image.height=480;
- const format=p.id==='shadow'?'MJCF':'URDF';
- image.setAttribute('aria-label',p.model+' · '+format);
- const status=block('load');
- status.setAttribute('role','status');
- const caption=block('backInfo');
- const hint=node('span',t('在此滑动换牌','Swipe here to deal'));
- hint.className='swipeHint';
- caption.append(icon('rotate'),node('span',t('拖动旋转','Drag to rotate')),hint);
- base.append(node('h2',p.name),imprint(format+'   /   '+p.dof+' '+dofLabel(p),number),caption);
- back.append(serial(),image,status,base);
- let yaw=-.25,pitch=.08,render,loading=false,raf;
- function rotate(dx,dy){
-  yaw+=dx*.018;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.014));
-  cancelAnimationFrame(raf);
-  if(render)raf=requestAnimationFrame(()=>render(yaw,pitch));
+ if(p.id==='optimus'){
+  add(t('版本','Version'),p.edition[0]);
+  add(t('触觉','Touch'),t('五指','5 digits'));
  }
- return {back,rotate,async load(){
-  if(render||loading)return;
-  loading=true;
-  status.textContent=t('正在加载…','Loading…');
-  try{
-   render=handImage(image,(await assetData(p,'right')).model);
-   status.textContent='';
-   render(yaw,pitch);
-  }catch{
-   status.textContent=t('翻面重试','Flip to retry');
-  }finally{loading=false}
- }};
+ return rows.slice(0,4);
+}
+function reverse(p){
+ const back=block('face reverse');
+ const specs=block('specLabel');
+ const rows=highlights(p);
+ specs.append(node('h2',p.name));
+ for(const [key,value] of rows){
+  const row=block('specRow');
+  row.append(node('span',key),node('b',value));
+  specs.append(row);
+ }
+ const contacts=block('contacts');
+ contacts.setAttribute('aria-hidden','true');
+ for(let i=0;i<10;i++)contacts.append(node('i',''));
+ back.append(specs,contacts);
+ return {back,summary:rows.map(r=>r.join(' ')).join(', ')};
 }
 let stacked=false;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -188,63 +185,37 @@ function choose(id){
 }
 function setLayout(stack){
  stacked=stack;
- $('guide').replaceChildren(icon('flip'),stacked?t('轻点翻面 · 左右滑动换牌','Tap to flip · Swipe to switch cards'):t('轻点翻面 · 拖动旋转模型','Tap to flip · Drag to rotate'));
+ $('guide').replaceChildren(icon('flip'),stacked?t('轻点查看参数 · 左右滑动换卡','Tap for specs · Swipe to switch'):t('轻点卡带，翻看参数','Tap a cartridge to see specifications'));
  document.body.classList.toggle('stacked',stacked);
  $('grid').setAttribute('aria-pressed',!stacked);
  $('stack').setAttribute('aria-pressed',stacked);
  choose(focusId);
 }
 function layoutControls(){
- for(const [id,label] of [['grid',t('网格','Grid')],['stack',t('叠牌','Deck')]]){
+ for(const [id,label] of [['grid',t('卡槽','Case')],['stack',t('叠放','Stack')]]){
   $(id).replaceChildren(icon(id),label);
   $(id).onclick=()=>setLayout(id==='stack');
  }
  $('picker').replaceChildren(...products.map(p=>new Option(p.model,p.id)));
- $('picker').setAttribute('aria-label',t('选择卡牌','Choose a card'));
+ $('picker').setAttribute('aria-label',t('选择卡带','Choose a cartridge'));
  $('picker').onchange=e=>choose(e.target.value);
  for(const [id,dir] of [['prev',-1],['next',1]]){
   $(id).setAttribute('aria-label',dir<0?t('上一张','Previous'):t('下一张','Next'));
   $(id).onclick=()=>stepCard(dir);
  }
 }
-function tilt(surface){
- let frame;
- function move(e){
-  if(reducedMotion.matches||surface.querySelector('.paper').inert||surface.querySelector('.flipped')||(stacked&&e.buttons))return;
-  const rect=surface.getBoundingClientRect();
-  const x=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
-  const y=Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height));
-  cancelAnimationFrame(frame);
-  frame=requestAnimationFrame(()=>{
-   surface.style.setProperty('--rx',(0.5-y)*7+'deg');
-   surface.style.setProperty('--ry',(x-.5)*8+'deg');
-   surface.classList.add('lit');
-  });
- }
- const rest=()=>{
-  cancelAnimationFrame(frame);
-  surface.classList.remove('lit');
-  for(const prop of ['--rx','--ry'])surface.style.removeProperty(prop);
- };
- surface.onpointermove=surface.onpointerdown=move;
- surface.onpointerleave=surface.onpointercancel=rest;
- surface.onpointerup=e=>{if(e.pointerType!=='mouse')rest()};
-}
-// Horizontal drags on the front or the lower panel deal cards. Only the
-// model viewport captures both axes on the back. Vertical page scroll is native.
-function cardGestures(space,card,p,rotate,turnOver){
+// Swipes in the stack change the selection. A drag must never also flip.
+function cardGestures(space,card,p,turnOver){
  let drag=null,blockClick=false;
  function finish(e,cancelled=false){
   if(!drag||e.pointerId!==drag.pointer)return;
-  const {x,y,mode}=drag;
-  const dx=e.clientX-x,dy=e.clientY-y;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   drag=null;
   space.classList.remove('pulling');
   space.style.removeProperty('--pull');
   space.style.removeProperty('--lean');
   if(cancelled||Math.hypot(dx,dy)>6)blockClick=true;
-  if(cancelled||mode!=='deal')return;
-  if(Math.abs(dx)>Math.min(62,space.offsetWidth*.17)&&Math.abs(dx)>Math.abs(dy)*1.2){
+  if(!cancelled&&stacked&&Math.abs(dx)>Math.min(62,space.offsetWidth*.17)&&Math.abs(dx)>Math.abs(dy)*1.2){
    stepCard(dx<0?1:-1);
   }
  }
@@ -252,8 +223,7 @@ function cardGestures(space,card,p,rotate,turnOver){
   if(!e.isPrimary||e.button!==0||e.target.closest('.show'))return;
   blockClick=false;
   if(stacked&&!card.classList.contains('active'))return;
-  const mode=e.target.matches('.reverse canvas')?'spin':stacked?'deal':'tap';
-  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,mode};
+  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY};
   space.setPointerCapture(e.pointerId);
  });
  space.addEventListener('pointermove',e=>{
@@ -261,15 +231,12 @@ function cardGestures(space,card,p,rotate,turnOver){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.hypot(dx,dy)<6&&!blockClick)return;
   blockClick=true;
-  if(drag.mode==='spin'){
-   rotate(e.clientX-drag.lastX,e.clientY-drag.lastY);
-  }else if(drag.mode==='deal'&&Math.abs(dx)>Math.abs(dy)){
+  if(stacked&&Math.abs(dx)>Math.abs(dy)){
    const d=Math.min(125,Math.max(-125,dx));
    space.classList.add('pulling');
    space.style.setProperty('--pull',d*.8+'px');
    space.style.setProperty('--lean',d*.05+'deg');
   }
-  drag.lastX=e.clientX;drag.lastY=e.clientY;
  });
  space.addEventListener('pointerup',e=>finish(e));
  space.addEventListener('pointercancel',e=>finish(e,true));
@@ -285,11 +252,8 @@ function cardGestures(space,card,p,rotate,turnOver){
    e.preventDefault();if(!e.repeat)turnOver();
    return;
   }
-  const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
-  if(rotate&&delta&&turn.classList.contains('flipped')&&!e.shiftKey){
-   e.preventDefault();rotate(...delta);
-  }else if(stacked&&delta?.[0]){
-   e.preventDefault();stepCard(Math.sign(delta[0]));
+  if(stacked&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();stepCard(e.key==='ArrowLeft'?-1:1);
    $(focusId).querySelector('.turn').focus({preventScroll:true});
   }
  };
@@ -298,64 +262,58 @@ function stepCard(direction){
  const i=products.findIndex(p=>p.id===focusId);
  choose(products[(i+direction+products.length)%products.length].id);
 }
-function productCard(p,index,showBack){
+function productCard(p,showBack){
  const card=node('article','');
  card.id=p.id;
+ card.className='slot';
  card.setAttribute('aria-label',p.model);
- const number=String(index+1).padStart(3,'0');
  const space=block('space'),paper=block('paper'),turn=block('turn');
- const front=block('face front'),{back,load,rotate}=reverse(p,number);
+ const front=block('face front'),{back,summary}=reverse(p);
+ const label=block('sticker');
+ const [maker,series]=labelsById[p.id]??[p.maker,p.name];
+ label.append(node('span',maker),frontImage(p),node('h2',series));
+ front.append(label,block('mark'));
  turn.tabIndex=0;
  turn.setAttribute('role','button');
  turn.setAttribute('aria-describedby','guide');
- turn.setAttribute('aria-pressed','false');
- turn.setAttribute('aria-label',p.model+' · '+t('翻到背面','Show back'));
- const title=node('h2',p.name);
- const meta=block('meta');
- for(const [label,value] of [
-  [t('版本','Edition'),t(...p.edition)],
-  [dofLabel(p),p.dof+' DOF'],
-  p.total?[t('总自由度','Total DoF'),p.total+' DOF']:
-  p.specs.speed?[t('开合频率','Cycle rate'),p.id==='wuji'?'≥ 4 Hz':p.specs.speed]:
-  p.id==='neo'?[t('防护','Rating'),'IP68']:[t('触觉','Touch'),t('五指','5 digits')]
- ]){
-  const field=block('field');
-  field.append(node('small',label),node('b',value));
-  meta.append(field);
- }
- const base=block('base');
- const subtitle=imprint(p.maker||'DEXTEROUS HAND',number);
- base.append(title,subtitle,meta);
- front.append(serial(),frontImage(p),base);
- back.inert=true;
  turn.append(front,back);
- paper.append(turn);
- space.append(paper);
- tilt(space);
- function turnOver(){
-  focusId=p.id;
-  const showingBack=turn.classList.toggle('flipped');
-  space.classList.remove('lit');
-  if(showingBack)load?.();
-  back.inert=!showingBack;
-  front.inert=showingBack;
-  turn.setAttribute('aria-pressed',String(showingBack));
-  const label=p.assets?t('方向键旋转，轻点返回正面','Arrow keys rotate, tap to show front'):t('轻点返回正面','Show front');
-  turn.setAttribute('aria-label',p.model+' · '+(showingBack?label:t('翻到背面','Show back')));
- }
- if(showBack)turnOver();
- cardGestures(space,card,p,rotate,turnOver);
  const action=node('a','');
  action.className='show';
  action.href='#'+p.id+'/details';
- action.title=t('放大查看详情','Expand details')+' · '+p.model;
- action.setAttribute('aria-label',action.title);
- action.append(icon('expand'));
+ const more=p.assets?t('详情与 3D','Details & 3D'):t('完整参数','All specs');
+ action.setAttribute('aria-label',more+' · '+p.model);
+ action.append(more,icon('next'));
  action.onclick=e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();openProduct(p);
  };
- paper.append(action);
- card.append(space);
+ paper.append(turn,action);
+ space.append(paper);
+ card.append(block('well'),space);
  cards.append(card);
+ let lift;
+ function setFace(flipped){
+  turn.classList.toggle('flipped',flipped);
+  back.inert=!flipped;
+  front.inert=flipped;
+  action.inert=!flipped;
+  turn.setAttribute('aria-pressed',String(flipped));
+  const hint=flipped?summary+' · '+t('返回正面','Show front'):t('翻看参数','Show specifications');
+  turn.setAttribute('aria-label',p.model+' · '+hint);
+ }
+ setFace(showBack);
+ cardGestures(space,card,p,()=>{
+  focusId=p.id;
+  if(!reducedMotion.matches){
+   lift?.cancel();
+   card.classList.add('lifting');
+   lift=paper.animate([
+    {transform:'translateZ(0)'},
+    {transform:'translateY(-5%) translateZ(88px) rotateX(6deg)',offset:.43},
+    {transform:'translateZ(0)'}
+   ],{duration:570,easing:'ease-in-out'});
+   lift.onfinish=()=>card.classList.remove('lifting');
+  }
+  setFace(!turn.classList.contains('flipped'));
+ });
 }

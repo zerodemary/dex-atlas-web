@@ -53,7 +53,22 @@ function catalog(flipped=[]){
  $('license').textContent=t('许可与署名','Licenses & credits');
  cards.replaceChildren();
  layoutControls();
- products.forEach((p,i)=>productCard(p,i,flipped.includes(p.id)));
+ // Four cartridges on each half of a hinged case.
+ for(let i=0;i<Math.ceil(products.length/4)*4;i++){
+  if(i%8===4){
+   const hinge=block('hinge');
+   hinge.setAttribute('aria-hidden','true');
+   cards.append(hinge);
+  }
+  const p=products[i];
+  if(p)productCard(p,flipped.includes(p.id));
+  else{
+   const empty=block('slot empty');
+   empty.setAttribute('aria-hidden','true');
+   empty.append(block('well'));
+   cards.append(empty);
+  }
+ }
  setLayout(stacked);
 }
 const full=surface(canvas.width,canvas.height),quick=surface(canvas.width/2,canvas.height/2);

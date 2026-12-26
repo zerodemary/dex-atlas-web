@@ -11,7 +11,7 @@ const verified=name=>{
  return b;
 };
 verified('shadow-manifest.json');
-const products=['wuji','sharpa','flex2','optimus','neo','shadow','mimic'].map(id=>{
+const products=['wuji','sharpa','flex2','shadow','optimus','neo','mimic'].map(id=>{
  const p=JSON.parse(read('src/'+id+'.json'));
  assert(p.id===id&&['active','total'].includes(p.measure)&&p.sources.every(url=>url.startsWith('https://'))&&p.dof>0);
  if(!['wuji','sharpa','shadow'].includes(id))return p;
