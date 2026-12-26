@@ -1,4 +1,4 @@
-// A single tiled grain texture for the cloth and all foil surfaces.
+// Render textures once. The background uses soft clouds at two scales.
 function grain(){
  const tile=document.createElement('canvas');
  tile.width=tile.height=160;
@@ -10,7 +10,17 @@ function grain(){
   data.data.set([seed>>>24,seed>>>24,seed>>>24,255],i);
  }
  c.putImageData(data,0,0);
- document.documentElement.style.setProperty('--grain','url('+tile.toDataURL()+')');
+ const root=document.documentElement.style;
+ root.setProperty('--grain','url('+tile.toDataURL()+')');
+ const mist=document.createElement('canvas');
+ mist.width=mist.height=192;
+ const m=mist.getContext('2d');
+ m.imageSmoothingQuality='high';
+ for(const size of [6,16]){
+  m.drawImage(tile,0,0,size,size,0,0,192,192);
+  m.globalAlpha=.28;
+ }
+ root.setProperty('--mist','url('+mist.toDataURL()+')');
 }
 function icon(name){
  const paths={
@@ -68,94 +78,13 @@ function blueViolet(c){
  ink.addColorStop(0,'#64baff');ink.addColorStop(.46,'#8681ff');ink.addColorStop(1,'#bf79ff');
  return ink;
 }
-// These are specification diagrams, not substitutes for product geometry.
-// Each machined segment counts one DoF. Hollow segments indicate non-active motion.
-function dial(p){
- const scene=block('visual dial');
- const canvas=node('canvas','');
- canvas.width=canvas.height=640;
- canvas.setAttribute('aria-hidden','true');
- const c=canvas.getContext('2d'),n=p.total??p.dof;
- c.translate(320,320);
- const step=Math.PI*2/n;
- const twist={flex2:.5,optimus:-.23,neo:.12,mimic:-.52}[p.id];
- for(let i=0;i<n;i++){
-  c.save();c.rotate(i*step);
-  const g=c.createLinearGradient(-64,-270,80,-160);
-  const grey=35+Math.round(34*(1+Math.cos(2*i*step)));
-  g.addColorStop(0,'#f4f7fc');g.addColorStop(.35,'#9ea8b7');
-  g.addColorStop(.66,'rgb('+grey+','+(grey+7)+','+(grey+17)+')');g.addColorStop(1,'#202937');
-  c.beginPath();
-  c.arc(0,0,274,-Math.PI/2,-Math.PI/2+step*.91);
-  c.lineTo(Math.sin(twist+step*.87)*176,-Math.cos(twist+step*.87)*176);
-  c.arc(0,0,176,-Math.PI/2+twist+step*.87,-Math.PI/2+twist,true);
-  c.closePath();
-  c.fillStyle=i<p.dof?g:'#ffffff4a';
-  c.fill();c.strokeStyle=i<p.dof?'#29354888':'#8894a4';c.lineWidth=1.6;c.stroke();
-  c.restore();
- }
- for(let i=0;i<120;i++){
-  c.rotate(Math.PI/60);c.fillStyle='#596674';c.fillRect(-1,284,2,i%5===0?14:6);
- }
- const text=block('readout');
- text.append(node('strong',p.dof),node('small',p.measure==='active'?'ACTIVE DOF':'DOF / HAND'));
- scene.append(canvas,text);
- return scene;
-}
-function dotDiagram(canvas,p){
- canvas.width=canvas.height=720;
- const c=canvas.getContext('2d');
- c.translate(360,360);const ink=blueViolet(c);
- const twist=p.dof*.16;
- for(let i=0;i<p.dof;i++){
-  const a=i*Math.PI*2/p.dof;
-  for(let j=0;j<=33;j++){
-   const u=j/33,phi=a+u*twist,r=65+u*225+40*Math.sin(3*a+u*5);
-   const z=Math.sin(a+u*6);
-   c.fillStyle=(i*7+j*11)%17<2?ink:'#dfe4ec';
-   c.globalAlpha=.57+.4*z;
-   c.beginPath();
-   c.arc(Math.cos(phi)*r,Math.sin(phi)*r*.82-z*44,2.2+u*2.4,0,Math.PI*2);
-   c.fill();
-  }
- }
-}
 function dofLabel(p){
  return p.measure==='active'?t('主动自由度','Active DoF'):t('单手自由度','DoF per hand');
-}
-// For products without cleared meshes, each disk represents a degree of freedom.
-// Project a stack of elliptical slices, sorted back to front, without inventing a hand.
-function drawDiagram(c,p,yaw,pitch){
- const n=p.total??p.dof;
- const tx=Math.cos(pitch),sx=Math.sin(pitch),ty=Math.cos(yaw),sy=Math.sin(yaw);
- const slices=[];
- for(let i=0;i<n;i++){
-  const a=2*Math.PI*i/n, pts=[];
-  for(let j=0;j<64;j++){
-   const b=j/64*2*Math.PI, r=139+56*Math.cos(b);
-   const x=r*Math.cos(a),y=88*Math.sin(b),z=r*Math.sin(a);
-   const depth=z*ty-x*sy;
-   pts.push([x*ty+z*sy,y*tx-depth*sx,depth*tx+y*sx]);
-  }
-  slices.push({pts,i,z:pts[0][2]});
- }
- c.clearRect(0,0,480,480);
- c.save();c.translate(240,240);c.rotate(-.38);
- for(const {pts,z,i} of slices.sort((a,b)=>a.z-b.z)){
-  const g=c.createLinearGradient(pts[43][0],pts[43][1],pts[17][0],pts[17][1]);
-  g.addColorStop(0,'#edf1fa');g.addColorStop(.3,'#788597');g.addColorStop(.7,'#323d4d');g.addColorStop(1,'#a4afbe');
-  c.beginPath();
-  for(const [x,y] of pts)c.lineTo(x,y);
-  c.closePath();c.globalAlpha=.74+z/850;
-  c.fillStyle=i<p.dof?g:'#172330';c.fill();
-  c.lineWidth=1.7;c.strokeStyle='#e1e9f8';c.stroke();
- }
- c.restore();
 }
 function handImage(canvas,m,cover=false){
  const q=active(m).map(j=>{
   const f=j.name.split('_').pop().replace('J','');
-  const spread=m.brand==='shadow'?{FF4:-10,MF4:-3,RF4:-4,LF4:-12}:{FF4:9,MF4:2,RF4:-4,LF4:-10};
+  const spread={FF4:-10,MF4:-3,RF4:-4,LF4:-12};
   const pose=cover?({ ...spread,TH4:16,TH3:8,TH2:10,TH1:12,RF2:14,LF2:24,LF3:11 }[f]??0):0;
   return Math.max(j.lower,Math.min(pose/RAD,j.upper));
  });
@@ -167,11 +96,10 @@ function handImage(canvas,m,cover=false){
   context.putImageData(image,0,0);
  };
 }
-function frontImage(p,subtitle){
- if(!p.assets)return dial(p);
+function frontImage(p){
  const area=block('visual');
  function fallback(){
-  if(p.schematic)subtitle.firstChild.textContent=t('曦诺未来 · 关节示意','Xynova · Schematic');
+  if(!p.assets){area.replaceChildren();return}
   const canvas=node('canvas','');
   canvas.width=canvas.height=480;
   canvas.setAttribute('aria-label',p.model);
@@ -206,9 +134,15 @@ function imprint(label,number){
 }
 function reverse(p,number){
  const back=block('face reverse'),base=block('base');
+ if(!p.assets){
+  back.classList.add('blank');
+  base.append(node('h2',p.name),imprint(p.maker,number));
+  back.append(serial(),base);
+  return {back};
+ }
  const image=node('canvas','');
  image.width=image.height=480;
- const format=p.schematic?t('关节示意','Schematic'):p.assets?(p.id==='shadow'?'MJCF':'URDF'):t('自由度示意','DoF diagram');
+ const format=p.id==='shadow'?'MJCF':'URDF';
  image.setAttribute('aria-label',p.model+' · '+format);
  const status=block('load');
  status.setAttribute('role','status');
@@ -218,7 +152,7 @@ function reverse(p,number){
  caption.append(icon('rotate'),node('span',t('拖动旋转','Drag to rotate')),hint);
  base.append(node('h2',p.name),imprint(format+'   /   '+p.dof+' '+dofLabel(p),number),caption);
  back.append(serial(),image,status,base);
- let yaw=p.assets?-.25:.12,pitch=p.assets?.08:.42,render,loading=false,raf;
+ let yaw=-.25,pitch=.08,render,loading=false,raf;
  function rotate(dx,dy){
   yaw+=dx*.018;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.014));
   cancelAnimationFrame(raf);
@@ -229,8 +163,7 @@ function reverse(p,number){
   loading=true;
   status.textContent=t('正在加载…','Loading…');
   try{
-   if(p.assets)render=handImage(image,(await assetData(p,'right')).model);
-   else render=(yaw,pitch)=>drawDiagram(image.getContext('2d'),p,yaw,pitch);
+   render=handImage(image,(await assetData(p,'right')).model);
    status.textContent='';
    render(yaw,pitch);
   }catch{
@@ -274,7 +207,7 @@ function layoutControls(){
   $(id).onclick=()=>stepCard(dir);
  }
 }
-function foil(surface){
+function tilt(surface){
  let frame;
  function move(e){
   if(reducedMotion.matches||surface.querySelector('.paper').inert||surface.querySelector('.flipped')||(stacked&&e.buttons))return;
@@ -283,23 +216,21 @@ function foil(surface){
   const y=Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height));
   cancelAnimationFrame(frame);
   frame=requestAnimationFrame(()=>{
-   surface.style.setProperty('--x',x*100+'%');
-   surface.style.setProperty('--y',y*100+'%');
-   surface.style.setProperty('--rx',(0.5-y)*15+'deg');
-   surface.style.setProperty('--ry',(x-.5)*18+'deg');
+   surface.style.setProperty('--rx',(0.5-y)*7+'deg');
+   surface.style.setProperty('--ry',(x-.5)*8+'deg');
    surface.classList.add('lit');
   });
  }
  const rest=()=>{
   cancelAnimationFrame(frame);
   surface.classList.remove('lit');
-  for(const prop of ['--x','--y','--rx','--ry'])surface.style.removeProperty(prop);
+  for(const prop of ['--rx','--ry'])surface.style.removeProperty(prop);
  };
  surface.onpointermove=surface.onpointerdown=move;
  surface.onpointerleave=surface.onpointercancel=rest;
  surface.onpointerup=e=>{if(e.pointerType!=='mouse')rest()};
 }
-// Horizontal drags on the front or the ticket stub deal cards. Only the
+// Horizontal drags on the front or the lower panel deal cards. Only the
 // model viewport captures both axes on the back. Vertical page scroll is native.
 function cardGestures(space,card,p,rotate,turnOver){
  let drag=null,blockClick=false;
@@ -355,7 +286,7 @@ function cardGestures(space,card,p,rotate,turnOver){
    return;
   }
   const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
-  if(delta&&turn.classList.contains('flipped')&&!e.shiftKey){
+  if(rotate&&delta&&turn.classList.contains('flipped')&&!e.shiftKey){
    e.preventDefault();rotate(...delta);
   }else if(stacked&&delta?.[0]){
    e.preventDefault();stepCard(Math.sign(delta[0]));
@@ -395,21 +326,22 @@ function productCard(p,index,showBack){
  const base=block('base');
  const subtitle=imprint(p.maker||'DEXTEROUS HAND',number);
  base.append(title,subtitle,meta);
- front.append(serial(),frontImage(p,subtitle),base);
+ front.append(serial(),frontImage(p),base);
  back.inert=true;
  turn.append(front,back);
  paper.append(turn);
  space.append(paper);
- foil(space);
+ tilt(space);
  function turnOver(){
   focusId=p.id;
   const showingBack=turn.classList.toggle('flipped');
   space.classList.remove('lit');
-  if(showingBack)load();
+  if(showingBack)load?.();
   back.inert=!showingBack;
   front.inert=showingBack;
   turn.setAttribute('aria-pressed',String(showingBack));
-  turn.setAttribute('aria-label',p.model+' · '+(showingBack?t('方向键旋转，轻点返回正面','Arrow keys rotate, tap to show front'):t('翻到背面','Show back')));
+  const label=p.assets?t('方向键旋转，轻点返回正面','Arrow keys rotate, tap to show front'):t('轻点返回正面','Show front');
+  turn.setAttribute('aria-label',p.model+' · '+(showingBack?label:t('翻到背面','Show back')));
  }
  if(showBack)turnOver();
  cardGestures(space,card,p,rotate,turnOver);

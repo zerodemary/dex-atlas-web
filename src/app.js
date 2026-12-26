@@ -101,13 +101,11 @@ function jointLabel(j){
   LF:t('小指','Little'),TH:t('拇指','Thumb'),WR:t('腕部','Wrist')
  }[part];
  let motion='';
- if(part==='WR'&&current.schematic)motion=n==='1'?t('俯仰',' pitch'):t('偏摆',' yaw');
- if(part==='TH'&&current.schematic)motion=['',' IP',' MCP',' CMC',t('对指',' opposition')][n];
  if(!['TH','WR'].includes(part))motion=['',' DIP',' PIP',' MCP',t('侧摆',' spread'),t('掌骨旋转',' metacarpal')][n];
  return id+' · '+digit+motion;
 }
 function labels(){
- $('modelTitle').textContent=current.schematic?t('三维关节示意','Joint diagram'):t('交互模型','Interactive model');
+ $('modelTitle').textContent=t('交互模型','Interactive model');
  $('variant').textContent=t(...current.variant);
  $('right').textContent=t('右手','Right');
  $('left').textContent=t('左手','Left');
@@ -122,11 +120,11 @@ function labels(){
  for(const s of ['left','right'])$(s).setAttribute('aria-pressed',s===side);
  const asset=current.assets[side];
  $('urdf').href=asset.url;
- $('urdf').textContent=current.schematic?t('关节数据来源 · 手册图 1-4','Joint data · Manual fig. 1-4'):(current.id==='shadow'?'Menagerie MJCF':t('官方 URDF','Official URDF'))+' · '+asset.url.split('/blob/')[1].slice(0,8);
+ $('urdf').textContent=(current.id==='shadow'?'Menagerie MJCF':t('官方 URDF','Official URDF'))+' · '+asset.url.split('/blob/')[1].slice(0,8);
  if(!model)return;
  joints.forEach((j,i)=>joint.options[i].text=jointLabel(j));
  const mass=+(model.links.reduce((sum,l)=>sum+l.mass,0)*1000).toFixed(3);
- $('stats').textContent=current.schematic?t('19 个可调关节。四指末节按 1∶1 跟随中节。角度采用右手软件限位，左手为镜像。连杆尺寸和轴向仅作示意。','19 controls. Each non-thumb DIP follows its PIP 1:1. Right-hand software limits, mirrored for the left hand. Link lengths and axes are illustrative.'):current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
+ $('stats').textContent=current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
  selectJoint();
 }
 let pointer;

@@ -1,11 +1,11 @@
 import {readFileSync as read,readdirSync as list} from 'node:fs';
 import assert from 'node:assert/strict';
 import {Script} from 'node:vm';
-import {GEOMETRY,active,paint,surface,fk} from './src/viewer.js';
+import {GEOMETRY,active,paint,surface} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
 const photos=process.argv.includes('--photos');
-assert.equal(files.length,photos?18:14);
+assert.equal(files.length,photos?16:12);
 for(const ext of ['css','js']){
  const f=files.find(x=>x.startsWith('atlas-')&&x.endsWith('.'+ext));
  assert(f&&page.includes(f));
@@ -70,28 +70,7 @@ for(const id of ['wuji','sharpa','shadow'])for(const side of ['left','right']){
  assert.notDeepEqual(target.rgba,before);
  console.log(id,side,'OK');
 }
-
-// A separate schematic dataset, with four passive joints coupled to their PIP.
-assert(licenses.includes('Flex 2: original Dex Atlas joint diagram'));
-for(const side of ['left','right']){
- const file=files.find(x=>x.startsWith('flex2-'+side+'-'));
- const {model,geometry}=JSON.parse(read('dist/'+file));
- assert(model.schematic&&model.side===side&&bundle.includes(file));
- Object.assign(GEOMETRY,geometry);
- assert.equal(model.joints.length,23);
- const inputs=active(model);
- assert.equal(inputs.length,19);
- const q=inputs.map(j=>Math.max(0,j.lower));
- const fixed=fk(model,q);
- for(const j of model.joints.filter(j=>j.follows!==undefined)){
-  assert.equal(inputs[j.follows].name,j.name.slice(0,2)+'2');
-  const moved=q.slice();
-  moved[j.follows]=.4;
-  const transforms=fk(model,moved);
-  const dot=[2,6,10].reduce((sum,k)=>sum+transforms[j.child][k]*fixed[j.child][k],0);
-  assert(Math.abs(Math.acos(dot)-.8)<1e-6);
- }
- const target=paint(surface(240,240),model,q);
- assert(target.labels.filter(Boolean).length>2000);
- console.log('flex2',side,'OK');
-}
+assert(page.includes('class="brand" href="#">Dex Atlas</a>'));
+assert(!/schematic|drawDiagram|dotDiagram|关节示意|自由度示意/.test(bundle));
+assert.deepEqual(files.filter(f=>f.endsWith('.json')).map(f=>f.split('-').slice(0,2).join('-')).sort(),
+ ['shadow-left','shadow-right','sharpa-left','sharpa-right','wuji-left','wuji-right']);

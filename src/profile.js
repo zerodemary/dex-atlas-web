@@ -29,7 +29,7 @@ function describeProduct(p){
  $('summary').textContent=t(...p.feature);
  $('jumpParams').textContent=t('详细参数 ↓','Specifications ↓');
  $('jumpModel').hidden=!p.assets;
- $('jumpModel').textContent=p.schematic?t('关节示意 ↓','Joint diagram ↓'):t('交互模型 ↓','3D model ↓');
+ $('jumpModel').textContent=t('交互模型 ↓','3D model ↓');
  $('paramTitle').textContent=t('产品参数','Specifications');
  const info=[
   [t('厂商','Manufacturer'),maker],
@@ -45,7 +45,6 @@ function describeProduct(p){
   return row;
  }));
  $('scope').textContent=p.scope?t(...p.scope):t('以上为厂商公布的参数，未经过本站独立测试。','Manufacturer figures. No independent tests by Dex Atlas.');
- if(!p.assets)$('scope').textContent+=t(' 本页图形表示自由度，暂未收录手部模型。',' Graphics show degrees of freedom. No hand model is available yet.');
  $('creditsTitle').textContent=t('资料来源','Sources');
  const links=p.sources.map((url,i)=>{
   const a=node('a','');
@@ -59,7 +58,7 @@ function describeProduct(p){
   return a;
  });
  $('credits').replaceChildren(...links);
- $('dots').setAttribute('aria-label',p.model+(p.schematic?t(' · 关节示意',' · Joint diagram'):p.assets?t(' · 手部模型点阵图',' · Hand halftone'):t(' · 自由度示意',' · DoF diagram')));
+ $('dots').setAttribute('aria-label',p.model+t(' · 手部模型点阵图',' · Hand halftone'));
 }
 function jumpTo(id){
  $(id).scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
@@ -92,7 +91,7 @@ async function showRoute(){
  const dots=$('dots');
  if(previous!==p){
   dots.width=720;
-  if(!p.assets)dotDiagram(dots,p);
+  $('art').hidden=!p.assets;
   $('productTitle').focus({preventScroll:true});
   window.scrollTo(0,0);
  }
@@ -116,12 +115,12 @@ async function showRoute(){
   $('stage').hidden=$('reset').disabled=false;
   reset();labels();
   stipple(dots,model);
+  $('art').hidden=false;
  }catch(err){
   if(v!==version)return;
   $('status').textContent=t('模型暂时无法加载，仍可查看规格。','Model unavailable. Specifications remain available.');
   $('retry').hidden=false;
-  dotDiagram(dots,p);
-  dots.setAttribute('aria-label',t('自由度示意','DoF diagram'));
+  $('art').hidden=true;
   console.error(err);
  }
 }

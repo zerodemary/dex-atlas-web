@@ -1,5 +1,3 @@
-import {flexDiagram} from './tools/flex-diagram.mjs';
-const diagrams=new Map();
 import {publishPhoto} from './tools/photos.mjs';
 
 import {readFileSync as read,writeFileSync as write,mkdirSync,rmSync} from 'node:fs';
@@ -16,16 +14,6 @@ verified('shadow-manifest.json');
 const products=['wuji','sharpa','flex2','optimus','neo','shadow','mimic'].map(id=>{
  const p=JSON.parse(read('src/'+id+'.json'));
  assert(p.id===id&&['active','total'].includes(p.measure)&&p.sources.every(url=>url.startsWith('https://'))&&p.dof>0);
- if(id==='flex2'){
-  p.assets={};
-  for(const side of ['left','right']){
-   const bytes=Buffer.from(JSON.stringify(flexDiagram(side)));
-   const file=id+'-'+side+'-'+hash(bytes).slice(0,12)+'.json';
-   p.assets[side]={file,url:p.sources[1]};
-   diagrams.set(file,bytes);
-  }
-  return p;
- }
  if(!['wuji','sharpa','shadow'].includes(id))return p;
  p.assets={};
  for(const side of ['left','right']){
@@ -37,11 +25,11 @@ const products=['wuji','sharpa','flex2','optimus','neo','shadow','mimic'].map(id
  }
  return p;
 });
-const interactive=products.filter(p=>p.assets&&!p.schematic);
+const interactive=products.filter(p=>p.assets);
 const covers=products.filter(p=>p.photoUrl);
 const credits=['shadow-license.txt','wuji-license.txt','sharpa-license.txt','sharpa-notice.txt','Apache-2.0.txt'];
 const notices='Model sources and modifications\n'+interactive.map(p=>p.model+'\n'+Object.values(p.assets).map(a=>a.url).join('\n')).join('\n')+
- '\nFlex 2: original Dex Atlas joint diagram based on the user manual, fig. 1-4. No manufacturer meshes or SDK included.\nShadow Robot E3M5 via Google DeepMind MuJoCo Menagerie (Apache 2.0). MJCF wrist and hand extracted, OBJ meshes rescaled and quantized, forearm omitted.\nWUJI and Sharpa URDF fields extracted for forward kinematics. STL geometry simplified using meshoptimizer, vertices indexed and quantized to 0.01 mm. Viewer colors and highlighting added.\n'+
+ '\nShadow Robot E3M5 via Google DeepMind MuJoCo Menagerie (Apache 2.0). MJCF wrist and hand extracted, OBJ meshes rescaled and quantized, forearm omitted.\nWUJI and Sharpa URDF fields extracted for forward kinematics. STL geometry simplified using meshoptimizer, vertices indexed and quantized to 0.01 mm. Viewer colors and highlighting added.\n'+
  credits.map(name=>'\n'+name+'\n'+verified(name)).join('\n');
 rmSync('dist',{force:true,recursive:true});
 mkdirSync('dist');
@@ -55,7 +43,6 @@ write('dist/NOTICE.txt',notices+images+'\nThree.js\n'+read('node_modules/three/L
 for(const name of ['three.core.min.js','three.module.min.js']){
  write('dist/'+name,read('node_modules/three/build/'+name));
 }
-for(const [file,bytes] of diagrams)write('dist/'+file,bytes);
 for(const p of interactive)for(const side of ['left','right'])write('dist/'+p.assets[side].file,verified(p.id+'-'+side+'.json'));
 const js=read('src/viewer.js','utf8').replace('export const','const').replace(/export \{.*\};/,'')+
  '\nconst products='+JSON.stringify(products)+';\n'+read('src/gpu.js','utf8')+'\n'+read('src/deck.js','utf8')+'\n'+read('src/profile.js','utf8')+'\n'+read('src/app.js','utf8');

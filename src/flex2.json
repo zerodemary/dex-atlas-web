@@ -136,10 +136,5 @@
       "312（可定制）",
       "312 (customizable)"
     ]
-  ],
-  "schematic": true,
-  "variant": [
-    "按手册绘制的关节示意，非官方 URDF。",
-    "Illustrative joint layout based on the manual. No vendor URDF."
   ]
 }
