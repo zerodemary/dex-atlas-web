@@ -57,6 +57,12 @@ function describeProduct(p){
   a.append(node('span',i?secondary[p.id]:maker+' · '+p.model),node('small',new URL(url).hostname+' ↗'));
   return a;
  });
+ if(p.photo&&p.photoSource){
+  const source=node('a','');
+  source.href=p.photoSource;source.target='_blank';source.rel='noopener noreferrer';
+  source.append(node('span',t('封面 · ','Photo · ')+p.photoCredit),node('small',new URL(p.photoSource).hostname+' ↗'));
+  links.push(source);
+ }
  $('credits').replaceChildren(...links);
  $('dots').setAttribute('aria-label',p.model+t(' · 手部模型点阵图',' · Hand halftone'));
 }

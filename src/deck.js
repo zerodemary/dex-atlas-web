@@ -115,7 +115,7 @@ function frontImage(p){
   const img=node('img','');
   img.alt=p.model+t(' · 官方产品图',' · Official product image');
   img.decoding='async';
-  if(p.id==='flex2'||p.id==='shadow')img.loading='lazy';
+  if(!['wuji','sharpa'].includes(p.id))img.loading='lazy';
   img.draggable=false;img.onerror=fallback;img.src=p.photo;
   area.append(img);
  }else fallback();

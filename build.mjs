@@ -37,7 +37,7 @@ let images='';
 if(process.argv.includes('--photos')){
  for(const product of covers)publishPhoto(product);
  images='\nOfficial images displayed with permission. Rights remain with the respective manufacturers. The software and model licenses do not cover these images.\n'+
-  covers.map(p=>p.model+' · '+p.photo+'\n'+p.photoUrl).join('\n')+'\n';
+  covers.map(p=>p.model+' · '+p.photo+'\n'+(p.photoCredit?p.photoCredit+' · '+p.photoSource+'\n':'')+p.photoUrl).join('\n')+'\n';
 }
 write('dist/NOTICE.txt',notices+images+'\nThree.js\n'+read('node_modules/three/LICENSE')+'\nmeshoptimizer\n'+read('node_modules/meshoptimizer/LICENSE.md'));
 for(const name of ['three.core.min.js','three.module.min.js']){

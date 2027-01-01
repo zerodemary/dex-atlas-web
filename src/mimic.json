@@ -75,5 +75,8 @@
       "Cooling airflow",
       "0.7 m³/min"
     ]
-  ]
+  ],
+  "photoUrl": "https://cdn.sanity.io/images/twq3q660/production/a8d6f1d4d4782b9738cc5fac1ce3ee46ede74daa-1840x2096.png?w=720&fm=png",
+  "photoSource": "https://www.mimicrobotics.com/blog/solving-dexterity-a-full-stack-approach",
+  "photoCredit": "Mimic Robotics · Hand M1"
 }

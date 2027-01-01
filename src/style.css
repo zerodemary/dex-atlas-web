@@ -79,13 +79,18 @@ body:not(.stacked) #cards:after{content:'';height:1.25cqw;width:13cqw;position:a
 #sharpa .visual img{padding:1%}
 #flex2 .visual img{transform:translate(-6%,-3%);padding:2%}
 #shadow .visual img{padding:3%}
+#neo .visual,#optimus .visual{overflow:hidden}
+#neo .visual img,#optimus .visual img{filter:none;padding:0;object-fit:cover}
+/* Frame the working hand in Tesla's original wide photograph. */
+#optimus .visual img{width:590%;height:auto;left:50%;top:50%;transform:translate(-52.4%,-69.8%)}
+#mimic .visual img{padding:1.5%}
 .mark{position:absolute;bottom:3.65cqw;left:44.7cqw;filter:drop-shadow(0 .5cqw .2cqw #ffffff50)}
 .mark:before{content:'';display:block;width:10.6cqw;height:5.6cqw;background:#101113;clip-path:polygon(0 0,100% 0,50% 100%)}
 /* Type-only labels keep the image area free of unofficial artwork. */
 .sticker:has(.visual:empty) h2{grid-row:2/4;font-size:13.3cqw;white-space:normal;letter-spacing:-.065em;line-height:1;padding:0 3cqw}
 #optimus .sticker:has(.visual:empty) h2{line-height:1.04;font-size:16.5cqw}
-#neo .sticker h2{font-size:26cqw}
-#mimic .sticker h2{font-size:17cqw}
+#neo .sticker:has(.visual:empty) h2{font-size:26cqw}
+#mimic .sticker:has(.visual:empty) h2{font-size:17cqw}
 .sticker:has(.visual:empty) .visual{display:none}
 .reverse{transform:rotateY(180deg)}
 .specLabel{inset:7.5cqw 5.2cqw 22cqw;background:#2d2e30;padding:0 5cqw 19cqw;display:flex;flex-direction:column;color:#f5f5f2}

@@ -22,9 +22,17 @@ npm test
 python3 -m http.server 3000 --directory dist
 ```
 
-使用 HTTP 访问，浏览器需支持 JavaScript 模块和 Canvas。本站的 WUJI Hand 2、Sharpa Wave W02、Xynova Flex 2 和 Shadow Dexterous Hand 默认展示官方产品图，正常浏览时进入带模型的详情页才加载相应手部模型，左右手模型各自独立缓存。打开查看器时，支持 WebGL 2 的设备按需加载同站托管的 Three.js。无 WebGL 2 时改用 Canvas 软件渲染。两种模式共享相机变换和正向运动学，静止时不持续重绘。
+使用 HTTP 访问，浏览器需支持 JavaScript 模块和 Canvas。本站七张卡带均展示官方产品图，正常浏览时进入带模型的详情页才加载相应手部模型，左右手模型各自独立缓存。打开查看器时，支持 WebGL 2 的设备按需加载同站托管的 Three.js。无 WebGL 2 时改用 Canvas 软件渲染。两种模式共享相机变换和正向运动学，静止时不持续重绘。
 
 构建会重建 dist，仅将明确列出的站点文件写入发布目录。GitHub Pages 使用 GitHub Actions 作为发布源。PR 只做检查，main 分支通过检查后发布。也可将同一 dist 目录放在其他静态服务器的子路径下。
+
+## 封面来源
+
+本站在发布时校验七张封面的 SHA-256。三张新增封面可从对应产品详情页查看出处。
+
+- Optimus 取自 [Tesla 2024 年第二季度报告第 19 页](https://digitalassets.tesla.com/tesla-contents/image/upload/IR/TSLA-Q2-2024-Update.pdf#page=19)。图中为搬运电芯的 Optimus，原报告未注明手部的具体修订号。
+- NEO 取自 [1X 官方订购页](https://www.1x.tech/order)的手部局部，Courtesy of 1X。
+- Mimic 取自 [M1 发布文章](https://www.mimicrobotics.com/blog/solving-dexterity-a-full-stack-approach)中的白色机械手图片。
 
 ## 数据与模型
 
@@ -36,6 +44,6 @@ python3 -m http.server 3000 --directory dist
 
 - [曦诺未来 Flex 2](https://docs.xynova.ai/content/flex2__user-manual__en-US/r20261209101458462-9c066a75/document.html) 保留已授权的官网图片与手册参数，未收录厂商 URDF。
 
-WUJI 和 Sharpa 的视觉网格按 0.01 mm 量化、合并重合顶点并使用 meshoptimizer 简化。查看器使用自定义配色。本站获准展示上述四款的官方产品图。Flex 2 封面来自[曦诺未来文档中心](https://docs.xynova.ai/)，Shadow 封面采用[标准五指版](https://shadowrobot.com/dexterous-hand-series/)的持球图。图片授权仅涉及图片展示。照片版权归各厂商所有，不在代码和模型许可范围内。源码不含照片，默认构建及其他仓库的部署仅在有厂商模型时使用模型渲染图，缺少素材的区域留空。本站 main 的发布流程使用 `node build.mjs --photos && node test.mjs --photos`，优先复用已发布的原图，必要时从官网获取，校验 SHA-256 后才写入发布包。第三方许可仅适用于对应材料。构建产物 NOTICE.txt 含模型和第三方依赖的许可信息。
+WUJI 和 Sharpa 的视觉网格按 0.01 mm 量化、合并重合顶点并使用 meshoptimizer 简化。查看器使用自定义配色。本站获准展示七款产品的官方图片。Flex 2 封面来自[曦诺未来文档中心](https://docs.xynova.ai/)，Shadow 封面采用[标准五指版](https://shadowrobot.com/dexterous-hand-series/)的持球图。图片授权仅涉及图片展示。照片版权归各厂商所有，不在代码和模型许可范围内。源码不含照片，默认构建及其他仓库的部署仅在有厂商模型时使用模型渲染图，缺少素材的区域留空。本站 main 的发布流程使用 `node build.mjs --photos && node test.mjs --photos`，优先复用已发布的原图，必要时从官网获取，校验 SHA-256 后才写入发布包。第三方许可仅适用于对应材料。构建产物 NOTICE.txt 含模型和第三方依赖的许可信息。
 
 models/manifest.json 记录上游提交、普通文件的 Git blob ID 和 LFS 网格的 SHA-256 及长度。仓库内含已转换的六份模型，安装依赖后常规构建不访问外网。如需重建 WUJI 和 Sharpa 模型，运行 `node tools/prepare.mjs` 下载并检查固定版本。该解析器仅适用于上述三份 URDF。更新模型时重新审查来源、许可、单位和变换，然后核对 models/checksums.json。
