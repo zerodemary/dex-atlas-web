@@ -72,6 +72,7 @@ function jumpTo(id){
 async function showRoute(){
  const v=++version,previous=current;
  const [id,hand]=location.hash.slice(1).split('/');
+ const coverPose=id==='sharpa'&&hand==='pinch';
  current=products.find(p=>p.id===id);
  side=hand==='left'?'left':'right';
  cancelAnimationFrame(pending);
@@ -83,6 +84,10 @@ async function showRoute(){
   document.title=t('Dex Atlas · 五指灵巧手图鉴','Dex Atlas · Dexterous hands');
   if(previous){
    const state=history.state;
+   if(state?.cover){
+    choose(state.cover);
+    $('exhibit').focus({preventScroll:true});
+   }
    if(state?.card){
     choose(state.card);
     $(state.card).querySelector('.show').focus({preventScroll:true});
@@ -94,9 +99,14 @@ async function showRoute(){
  const p=current;
  choose(p.id);
  describeProduct(p);
- const dots=$('dots');
  if(previous!==p){
-  dots.width=720;
+  const plate=$('plate');
+  plate.replaceChildren();
+  if(!p.assets&&p.photo){
+   plate.dataset.product=p.id;
+   plate.append(frontImage(p));
+  }
+  $('dots').width=720;
   $('art').hidden=!p.assets;
   $('productTitle').focus({preventScroll:true});
   window.scrollTo(0,0);
@@ -108,7 +118,7 @@ async function showRoute(){
  $('status').textContent=t('正在加载模型…','Loading model…');
  labels();
  // Preserve old per-hand links as direct links to the joint controls.
- if(previous!==p&&['left','right'].includes(hand))$('viewer').scrollIntoView({block:'start'});
+ if(previous!==p&&(coverPose||['left','right'].includes(hand)))$('viewer').scrollIntoView({block:'start'});
  try{
   gpuReady??=createRenderer().catch(()=>null);
   const data=await assetData(p,side);
@@ -119,8 +129,8 @@ async function showRoute(){
   joint.replaceChildren(...joints.map((j,i)=>new Option(jointLabel(j),i)));
   $('status').textContent='';
   $('stage').hidden=$('reset').disabled=false;
-  reset();labels();
-  stipple(dots,model);
+  setPose(coverPose);labels();
+  stipple($('dots'),model);
   $('art').hidden=false;
  }catch(err){
   if(v!==version)return;

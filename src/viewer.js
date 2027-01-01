@@ -55,19 +55,33 @@ function surface(w,h){
  const rgba=new Uint8ClampedArray(4*w*h),zBuffer=new Float32Array(w*h),labels=new Uint8Array(w*h);
  return {w,h,rgba,zBuffer,labels}
 }
+// Sharpa W02 right hand, joint order in the pinned model. Angles in radians.
+// The studio view is a Y-up camera aimed at (31, 0, 81) mm in the hand frame.
+const pinchAngles=[1.18,.13,.18,.09,.5, -.1,.02,1,.67, .8,.03,1.28,1, 1.05,-.05,1.38,1.07, 1.24,-.12,1.45,1];
+const pinchView=mult([
+ -.226817,-.212479,-.950477,0,
+ -.766038,-.563747,.308829,0,
+ -.601448,.798149,-.034899,0
+],[1,0,0,-.031,0,1,0,0,0,0,1,-.081]);
+const ballRadius=.01835;
+function ballCenter(camera){
+ const t=mult(camera,[1,0,0,.0565,0,1,0,.035,0,0,1,.128]);
+ return [t[3],t[7],t[11]];
+}
 // Center the neutral pose of each hand. Rotate about that same point in both renderers.
-function viewTransform(m,yaw,pitch){
+function viewTransform(m,yaw,pitch,studio=false){
+ if(studio)return mult(axisR([1,0,0],-pitch),mult(axisR([0,1,0],yaw),pinchView));
  const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
  const z=m.brand==='shadow'?.104:m.brand==='wuji'?.101:.089;
  const offset=(m.side==='right'?1:-1)*(m.brand==='shadow'?.017:.03);
  return [-sa,ca,0,-ca*offset,-st*ca,-st*sa,ct,-ct*z+st*sa*offset,ct*ca,ct*sa,st,-st*z-ct*sa*offset];
 }
-function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
+function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true,studio=false,ball=false){
  const {w,h,rgba,zBuffer:depth,labels}=target;
  depth.fill(-Infinity);labels.fill(0);rgba.fill(0);
  const poses=fk(m,q);
  const height=m.brand==='shadow'?.238:m.brand==='wuji'?.214:.187;
- const camera=viewTransform(m,yaw,pitch);
+ const camera=viewTransform(m,yaw,pitch,studio);
  for(let i=4;i<8;i++)camera[i]*=-1;
  const scale=Math.min(h*.855/height,w/.222)*mag;
  for(let li=0;li<m.links.length;li++){
@@ -128,6 +142,22 @@ function paint(target,m,q,yaw=0,pitch=0,mag=1,selected=-1,quality=true){
    rgba[4*j]*=fac;rgba[4*j+1]*=fac;rgba[4*j+2]*=fac
   }
  }
+ if(ball)shadeBall(target,ballCenter(camera),scale);
  return target
 }
-export {paint,active,surface,RAD,fk,frame,mult,unpack};
+// Depth-test the illustration prop against the hand in the Canvas renderer.
+function shadeBall({w,h,rgba,zBuffer},[cx,cy,cz],scale){
+ const x0=w*.5+cx*scale,y0=h*.5+cy*scale,r=ballRadius*scale;
+ for(let y=Math.max(0,Math.ceil(y0-r));y<=Math.min(h-1,y0+r);y++){
+  for(let x=Math.max(0,Math.ceil(x0-r));x<=Math.min(w-1,x0+r);x++){
+   const u=(x-x0)/r,v=(y-y0)/r,z2=1-u*u-v*v;
+   if(z2<0)continue;
+   const z=Math.sqrt(z2),i=y*w+x;
+   if(zBuffer[i]>cz*scale+r*z)continue;
+   const light=lighting(u,v,z),shine=Math.max(0,light-1)*235;
+   rgba[4*i]=light*228;rgba[4*i+1]=light*58+shine;
+   rgba[4*i+2]=light*29+shine;rgba[4*i+3]=255;
+  }
+ }
+}
+export {pinchAngles,paint,active,surface,RAD,fk,frame,mult,unpack};

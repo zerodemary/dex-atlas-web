@@ -21,6 +21,8 @@ async function createRenderer(){
  light(0xffffff,.55,1,-2,3);
  const metal=(color,roughness=.37)=>new T.MeshStandardMaterial({color,roughness,metalness:.24});
  const silver=metal(0xc7cdd4),dark=metal(0x414850),pad=metal(0x252a30,.7),highlight=metal(0xff6926);
+ const ball=new T.Mesh(new T.SphereGeometry(ballRadius,48,32),metal(0xed3a11,.28));
+ scene.add(ball);
  let selectedModel,parts=[];
  function assemble(m){
   for(const part of parts){scene.remove(part.mesh);part.mesh.geometry.dispose()}
@@ -42,13 +44,15 @@ async function createRenderer(){
   });
   selectedModel=m;
  }
- return (ctx,m,q,yaw,pitch,selected)=>{
+ return (ctx,m,q,yaw,pitch,selected,studio,showBall)=>{
   if(context.isContextLost())return false;
   if(selectedModel!==m)assemble(m);
   const poses=fk(m,q);
-  camera.zoom=m.brand==='shadow'?.85:1;
+  camera.zoom=showBall?1.15:m.brand==='shadow'?.85:1;
   camera.updateProjectionMatrix();
-  const view=viewTransform(m,yaw,pitch);
+  const view=viewTransform(m,yaw,pitch,studio);
+  ball.visible=showBall;
+  if(showBall)ball.position.set(...ballCenter(view));
   for(const part of parts){
    const matrix=mult(view,mult(poses[part.i],part.origin));
    part.mesh.matrix.set(...matrix,0,0,0,1);

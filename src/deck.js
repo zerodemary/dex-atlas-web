@@ -115,7 +115,7 @@ function frontImage(p){
   const img=node('img','');
   img.alt=p.model+t(' · 官方产品图',' · Official product image');
   img.decoding='async';
-  if(!['wuji','sharpa'].includes(p.id))img.loading='lazy';
+  if(!['wuji','sharpa'].includes(p.id))img.fetchPriority='low';
   img.draggable=false;img.onerror=fallback;img.src=p.photo;
   area.append(img);
  }else fallback();
@@ -185,7 +185,7 @@ function choose(id){
 }
 function setLayout(stack){
  stacked=stack;
- $('guide').replaceChildren(icon('flip'),stacked?t('轻点查看参数 · 左右滑动换卡','Tap for specs · Swipe to switch'):t('轻点卡带，翻看参数','Tap a cartridge to see specifications'));
+ $('guide').replaceChildren(icon('flip'),stacked?t('轻点翻面 · 左右滑动换卡','Tap to flip · Swipe to switch'):t('轻点卡带，翻看参数','Tap to see specs'));
  document.body.classList.toggle('stacked',stacked);
  $('grid').setAttribute('aria-pressed',!stacked);
  $('stack').setAttribute('aria-pressed',stacked);
@@ -201,6 +201,7 @@ function layoutControls(){
  $('picker').onchange=e=>choose(e.target.value);
  for(const [id,dir] of [['prev',-1],['next',1]]){
   $(id).setAttribute('aria-label',dir<0?t('上一张','Previous'):t('下一张','Next'));
+  $(id).replaceChildren(icon('next'));
   $(id).onclick=()=>stepCard(dir);
  }
 }
@@ -272,7 +273,7 @@ function productCard(p,showBack){
  const label=block('sticker');
  const [maker,series]=labelsById[p.id]??[p.maker,p.name];
  label.append(node('span',maker),frontImage(p),node('h2',series));
- front.append(label,block('mark'));
+ front.append(label,block('mark'),block('grip'));
  turn.tabIndex=0;
  turn.setAttribute('role','button');
  turn.setAttribute('aria-describedby','guide');
@@ -289,7 +290,10 @@ function productCard(p,showBack){
  };
  paper.append(turn,action);
  space.append(paper);
- card.append(block('well'),space);
+ const position=block('position');
+ position.setAttribute('aria-hidden','true');
+ position.textContent=String(products.indexOf(p)+1).padStart(2,'0');
+ card.append(block('well'),position,space);
  cards.append(card);
  let lift;
  function setFace(flipped){

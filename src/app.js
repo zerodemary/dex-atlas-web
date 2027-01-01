@@ -30,7 +30,7 @@ const yaw=$('yaw'),pitch=$('pitch'),angle=$('angle'),joint=$('joint');
 const cache=new Map();
 let current,side,model,joints,pose,version=0,pending=0;
 const format=x=>(x*RAD).toFixed(1)+'°';
-let gpu,gpuReady;
+let gpu,gpuReady,studio=false,showBall=false;
 async function assetData(p,side){
  const file=p.assets[side].file;
  if(!cache.has(file)){
@@ -49,7 +49,12 @@ function catalog(flipped=[]){
  document.documentElement.lang=en?'en':'zh-CN';
  if(!current)document.title=t('Dex Atlas · 五指灵巧手图鉴','Dex Atlas · Dexterous hands');
  $('lang').textContent=t('EN','中文');
- $('heading').textContent=t('五指灵巧手','Five-finger hands');
+ $('heading').textContent=t('全部卡带','Cartridges');
+ $('total').textContent=String(products.length).padStart(2,'0');
+ $('descriptor').textContent=t('灵巧手图鉴','Dexterous Hands');
+ $('lang').setAttribute('aria-label',t('Switch to English','切换到中文'));
+ $('topLink').textContent=t('回到顶部 ↑','Back to top ↑');
+ $('exhibit').setAttribute('aria-label',t('打开 Sharpa Wave W02 的捏球姿势。按住空格查看线框。','Open the Sharpa Wave W02 pinch in 3D. Hold Space to see the contour drawing.'));
  $('license').textContent=t('许可与署名','Licenses & credits');
  cards.replaceChildren();
  layoutControls();
@@ -74,7 +79,7 @@ function catalog(flipped=[]){
 const full=surface(canvas.width,canvas.height),quick=surface(canvas.width/2,canvas.height/2);
 function draw(fast=false){
  if(!model)return;
- const i=joint.selectedIndex;
+ const i=joint.selectedIndex,selected=showBall?-1:joints[i].child;
  $('az').value=yaw.value+'°';$('el').value=pitch.value+'°';
  $('degrees').value=format(pose[i]);
  if(pending)cancelAnimationFrame(pending);
@@ -82,14 +87,14 @@ function draw(fast=false){
   pending=0;
   if(gpu){
    if(canvas.width!==full.w){canvas.width=full.w;canvas.height=full.h}
-   if(gpu(ctx,model,pose,yaw.value/RAD,pitch.value/RAD,joints[i].child)){
+   if(gpu(ctx,model,pose,yaw.value/RAD,pitch.value/RAD,selected,studio,showBall)){
     canvas.dataset.renderer='three';return;
    }
   }
   canvas.dataset.renderer='canvas';
   const target=fast?quick:full;
   if(canvas.width!==target.w){canvas.width=target.w;canvas.height=target.h}
-  paint(target,model,pose,yaw.value/RAD,pitch.value/RAD,.92,joints[i].child,!fast);
+  paint(target,model,pose,yaw.value/RAD,pitch.value/RAD,showBall?1.06:.92,selected,!fast,studio,showBall);
   ctx.putImageData(new ImageData(target.rgba,target.w,target.h),0,0);
  });
 }
@@ -99,9 +104,11 @@ function selectJoint(){
  $('limits').textContent=t('关节限位','Joint limits')+' · '+format(j.lower)+' … '+format(j.upper);
  draw();
 }
-function reset(){
+function setPose(pinch){
  if(!model)return;
- pose=joints.map(j=>Math.max(j.lower,Math.min(j.upper,0)));
+ studio=showBall=pinch&&current.id==='sharpa'&&side==='right';
+ $('pinch').setAttribute('aria-pressed',showBall);
+ pose=showBall?pinchAngles.slice():joints.map(j=>Math.max(j.lower,Math.min(j.upper,0)));
  yaw.value=pitch.value=joint.selectedIndex=0;
  selectJoint();
 }
@@ -125,6 +132,9 @@ function labels(){
  $('right').textContent=t('右手','Right');
  $('left').textContent=t('左手','Left');
  $('reset').textContent=t('复位','Reset');
+ $('pinch').hidden=current.id!=='sharpa'||side!=='right';
+ $('pinch').disabled=!model;
+ $('pinch').textContent=t('封面姿势','Cover pose');
  $('retry').textContent=t('重新加载','Retry');
 
  $('rotateLabel').textContent=t('旋转','Rotate');
@@ -140,6 +150,7 @@ function labels(){
  joints.forEach((j,i)=>joint.options[i].text=jointLabel(j));
  const mass=+(model.links.reduce((sum,l)=>sum+l.mass,0)*1000).toFixed(3);
  $('stats').textContent=current.id==='shadow'?t('模型含 24 个可调关节，对应 20 个驱动器。仅展示单关节运动，未模拟腱绳耦合或碰撞。','24 joints and 20 actuators. Independent joint preview without tendon coupling or collision checks.'):t('URDF 已标注质量之和 '+mass+' g · 橙色为所选关节的子连杆。仅展示运动学，未检查碰撞。','URDF mass total '+mass+' g. Orange marks the selected child link. Kinematics only, no collision checks.');
+ if(!$('pinch').hidden)$('stats').textContent+=t(' 封面捏球姿势为示意，未模拟抓握受力。',' The cover pose is illustrative. Grasp forces are not simulated.');
  selectJoint();
 }
 let pointer;
@@ -157,10 +168,16 @@ canvas.onpointermove=e=>{
 };
 canvas.onlostpointercapture=()=>{pointer=null;draw()};
 yaw.oninput=pitch.oninput=()=>draw(true);
-angle.oninput=()=>{pose[joint.selectedIndex]=Number(angle.value);draw(true)};
+angle.oninput=()=>{
+ showBall=false;
+ $('pinch').setAttribute('aria-pressed',false);
+ pose[joint.selectedIndex]=Number(angle.value);draw(true);
+};
 angle.onchange=yaw.onchange=pitch.onchange=()=>draw();
 joint.onchange=selectJoint;
 $('retry').onclick=showRoute;
+function reset(){setPose(false)}
+$('pinch').onclick=()=>setPose(!showBall);
 $('reset').onclick=reset;
 // Some touch browsers suppress the first synthesized click after dragging the canvas.
 $('reset').onpointerup=e=>{
@@ -169,6 +186,61 @@ $('reset').onpointerup=e=>{
 $('left').onclick=()=>changeSide('left');
 $('right').onclick=()=>changeSide('right');
 $('close').onclick=backToCatalog;
+$('topLink').onclick=e=>{
+ e.preventDefault();
+ window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'});
+ document.querySelector('.brand').focus({preventScroll:true});
+};
+// Horizontal touch motion inspects the contour plate. A single tap enters 3D.
+function setupCover(link){
+ const plate=link.querySelector('.scan img');
+ let start,dragged=false;
+ function inspect(e){
+  if(!plate.naturalWidth)return;
+  const b=link.getBoundingClientRect();
+  const r=Math.max(55,Math.min(90,b.width*.17));
+  link.style.setProperty('--r',r+'px');
+  const x=e.clientX-b.left,y=e.clientY-b.top;
+  const touch=e.pointerType==='touch';
+  if(!touch&&(x<r*.5||x>b.width-r*.55||y<r*.5||y>b.height-r*.5)){
+   link.classList.remove('inspecting');return;
+  }
+  link.style.setProperty('--x',Math.min(b.width-r,Math.max(r,x))+'px');
+  link.style.setProperty('--y',Math.min(b.height-r,Math.max(r,y-(touch?24:0)))+'px');
+  link.classList.add('inspecting');
+ }
+ function clear(){
+  start=null;link.classList.remove('inspecting');
+ }
+ link.onpointerdown=e=>{
+  if(e.isPrimary&&e.button===0){
+   start=[e.clientX,e.clientY];dragged=false;
+  }
+ };
+ link.onpointermove=e=>{
+  if(!e.isPrimary)return;
+  if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>7)dragged=true;
+  if(e.pointerType==='mouse'||(dragged&&start))inspect(e);
+ };
+ link.onpointerup=link.onpointercancel=link.onpointerleave=link.onblur=clear;
+ link.onkeydown=e=>{
+  if(e.key===' '){
+   e.preventDefault();
+   link.style.removeProperty('--x');link.style.removeProperty('--y');
+   link.classList.add('inspecting');
+  }
+ };
+ link.onkeyup=e=>{if(e.key===' ')clear()};
+ link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(dragged&&e.detail)return;
+  history.replaceState({catalogY:scrollY,cover:focusId},'');
+  history.pushState({fromCatalog:true},'',link.hash);
+  showRoute();
+ };
+}
+setupCover($('exhibit'));
 $('jumpParams').onclick=()=>jumpTo('parameters');
 $('jumpModel').onclick=()=>jumpTo('viewer');
 $('lang').onclick=()=>{

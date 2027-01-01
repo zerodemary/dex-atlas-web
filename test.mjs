@@ -1,11 +1,11 @@
 import {readFileSync as read,readdirSync as list} from 'node:fs';
 import assert from 'node:assert/strict';
 import {Script} from 'node:vm';
-import {GEOMETRY,active,paint,surface} from './src/viewer.js';
+import {GEOMETRY,pinchAngles,active,paint,surface} from './src/viewer.js';
 const files=list('dist');
 const page=read('dist/index.html','utf8');
 const photos=process.argv.includes('--photos');
-assert.equal(files.length,photos?19:12);
+assert.equal(files.length,photos?22:15);
 for(const ext of ['css','js']){
  const f=files.find(x=>x.startsWith('atlas-')&&x.endsWith('.'+ext));
  assert(f&&page.includes(f));
@@ -48,6 +48,13 @@ for(const [id,ext] of [['wuji','webp'],['sharpa','png'],['flex2','png'],['shadow
 for(const name of ['three.core.min.js','three.module.min.js']){
  assert.deepEqual(read('dist/'+name),read('node_modules/three/build/'+name));
 }
+const cover=files.find(f=>/^pinch-.*[.]webp$/.test(f));
+const font=files.find(f=>/^inter-.*[.]woff2$/.test(f));
+const mesh=files.find(f=>/^mesh-.*[.]webp$/.test(f));
+assert(page.includes(cover)&&page.includes(font)&&page.includes(mesh));
+assert.deepEqual(read('dist/'+mesh),read('src/mesh.webp'));
+assert.deepEqual(read('dist/'+cover),read('src/pinch.webp'));
+assert(licenses.includes('Inter Project Authors')&&licenses.includes('Cover illustration'));
 assert(licenses.includes('Three.js')&&licenses.includes('meshoptimizer'));
 for(const id of ['wuji','sharpa','shadow'])for(const side of ['left','right']){
  const file=files.find(x=>x.startsWith(id+'-'+side+'-'));
@@ -64,6 +71,12 @@ for(const id of ['wuji','sharpa','shadow'])for(const side of ['left','right']){
  assert.equal(active(model).length,product.total??product.dof);
  for(const link of model.links)for(const [key] of link.visual)assert(geometry[key]);
  Object.assign(GEOMETRY,geometry);
+ if(id==='sharpa'&&side==='right'){
+  assert.equal(pinchAngles.length,active(model).length);
+  active(model).forEach(({lower,upper},i)=>assert(pinchAngles[i]>=lower&&pinchAngles[i]<=upper));
+  const cover=paint(surface(240,200),model,pinchAngles,0,0,.92,-1,true,true,true);
+  assert(cover.rgba.filter((r,i)=>i%4===0&&r>100&&r>cover.rgba[i+1]*1.6).length>500);
+ }
  const q=active(model).map(j=>Math.max(0,j.lower));
  const target=surface(180,160);
  paint(target,model,q);

@@ -5,25 +5,52 @@
 <title>Dex Atlas · 五指灵巧手图鉴</title>
 <link rel="icon" href="data:,">
 <meta name="description" content="五指灵巧手图鉴、产品参数和交互式 URDF 与 MJCF 模型">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="atlas.css">
 <script type="module" src="atlas.js"></script>
 </head>
 <body>
-<header><a class="brand" href="#">Dex Atlas</a><nav><button id="close" hidden></button><button id="lang">EN</button></nav></header>
+<header>
+<div class="mast">
+ <a class="brand" href="#">Dex Atlas</a>
+ <div class="subtitle"><span id="descriptor">灵巧手图鉴</span><span lang="en">Dexterous Hand Archive</span></div>
+</div>
+<nav>
+ <button id="close" hidden></button>
+ <a id="repo" href="https://github.com/zerodemary/dex-atlas-web" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.8 11.8 0 0 0-3.72 23c.6.11.81-.25.81-.57v-2.21c-3.3.72-4-1.39-4-1.39-.54-1.37-1.32-1.73-1.32-1.73-1.08-.74.08-.73.08-.73 1.19.08 1.82 1.22 1.82 1.22 1.06 1.81 2.78 1.28 3.46.98.11-.77.42-1.29.76-1.59-2.64-.3-5.41-1.32-5.41-5.89 0-1.3.46-2.36 1.22-3.2-.12-.3-.53-1.51.12-3.15 0 0 1-.32 3.27 1.22a11.3 11.3 0 0 1 5.96 0c2.27-1.54 3.26-1.22 3.26-1.22.65 1.64.24 2.85.12 3.15a4.61 4.61 0 0 1 1.22 3.2c0 4.58-2.78 5.58-5.43 5.88.43.37.81 1.09.81 2.21v3.25c0 .32.21.69.82.57A11.8 11.8 0 0 0 12 .5Z"/></svg><span>GitHub</span>
+ </a>
+ <button id="lang">EN</button>
+</nav>
+<a id="exhibit" draggable="false" href="#sharpa/pinch">
+ <svg class="drawing" viewBox="0 0 500 320" fill="none" aria-hidden="true">
+  <g stroke="currentColor" stroke-width=".7">
+   <circle cx="241" cy="161" r="141" stroke-dasharray="2.5 4"/>
+   <path d="M10 161h476M241 5v307" opacity=".62" stroke-dasharray="2 4"/>
+   <path d="M30 57h12m-6-6v12m0 201v12m-6-6h12m409-80v12m-6-6h12M235 20h12m-12 282h12" stroke-width="1.1"/>
+  </g>
+ </svg>
+ <img alt="" src="pinch.webp" fetchpriority="high">
+ <span class="scan" aria-hidden="true"><img alt="" fetchpriority="low" src="mesh.webp"></span>
+ <span class="legend"><span>Sharpa W02</span><b>3D <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 10l8-8M2 2h8v8"/></svg></b></span>
+</a>
+</header>
 <main>
 <div id="catalog">
-<div class="row"><h1 id="heading">五指灵巧手</h1>
+<div class="row">
+<div class="inventory"><h1 id="heading">全部卡带</h1><span id="total"></span></div>
+<p id="guide"></p>
 <div class="layout"><button id="grid"></button><button id="stack"></button></div></div>
-<div id="switcher"><button id="prev">‹</button><select id="picker"></select><button id="next">›</button></div>
+<div id="switcher"><button id="prev"></button><select id="picker"></select><button id="next"></button></div>
 <div class="case">
 <div id="cards"></div>
+<div class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </div>
-<p id="guide"></p>
-
 </div>
 <div id="product" hidden>
 <div class="hero">
 <div class="halftone" id="art" hidden><canvas id="dots" width="720" height="720" role="img"></canvas></div>
+<div id="plate"></div>
 <div class="identity">
 <div id="catalogNo"></div>
 <h1 id="productTitle" tabindex="-1"></h1>
@@ -39,7 +66,7 @@
 <section id="viewer" hidden>
 <div class="line"><h2 id="modelTitle"></h2></div>
 <p id="variant"></p>
-<div id="tabs" class="line"><div><button id="right"></button><button id="left"></button></div><button id="reset"></button></div>
+<div id="tabs" class="line"><div><button id="right"></button><button id="left"></button></div><div><button id="pinch" hidden></button><button id="reset"></button></div></div>
 <div id="status" role="status"></div><button id="retry" hidden></button>
 <div id="stage" hidden>
 <canvas width="720" height="640" id="hand"></canvas>
@@ -55,6 +82,6 @@
 <section id="sources"><h2 id="creditsTitle"></h2><div id="credits"></div></section>
 </div>
 </main>
-<footer><span>Dex Atlas</span><a href="NOTICE.txt" id="license"></a></footer>
+<footer><span>Dex Atlas</span><a href="#" id="topLink">返回顶部 ↑</a><a href="NOTICE.txt" id="license"></a></footer>
 <noscript>请启用 JavaScript 查看交互模型。</noscript>
 </body></html>
